@@ -36,7 +36,7 @@ This repository implements a complete front-end dominoes experience focused on:
 No build step or package installation is required.
 
 1. Clone/download this repository.
-2. Open `/home/runner/work/Dominoes/Dominoes/index.html` in a modern browser, or serve the folder with any static file server and open `index.html`.
+2. Open `index.html` in a modern browser, or serve the repository directory with a local static file server and visit the served page.
 3. Start the game from the landing screen.
 
 ## Project Structure
@@ -68,7 +68,7 @@ Dominoes/
 
 ## Accessibility & Browser Notes
 
-- The main app includes ARIA labels and a live announcer region for status updates.
+- The primary Arabic interface includes ARIA labels and a live announcer region for status updates.
 - Player tiles can be activated by keyboard (`Enter` or `Space`) in the primary UI.
 - The app relies on modern browser features (ES modules, Canvas, `localStorage`).
 - Because state is stored in-browser, clearing site data removes saved model/settings.
@@ -85,6 +85,6 @@ Suggested workflow:
 4. Validate behavior in the browser.
 5. Open a pull request with a clear summary of what changed and why.
 
-## License
+## Project status and licensing
 
-A license file is not currently present in this repository. Until a license is added, reuse/redistribution terms are not explicitly defined.
+The default `main` branch contains the browser game source. A separate `drag-and-drop-feature` branch contains a larger, divergent feature set and is intentionally not described as part of `main` until it is reviewed and merged. No license file is currently present, so reuse and redistribution terms are not explicitly granted.

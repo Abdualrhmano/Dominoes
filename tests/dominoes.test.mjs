@@ -87,3 +87,13 @@ test('player cannot end turn with a playable tile or while drawing is required',
   assert.equal(engine.endPlayerTurn(), true);
   assert.equal(engine.sm.turn, 'ai');
 });
+
+test('hint chooses a playable tile', () => {
+  const { engine } = makeEngine();
+  setupTrain(engine);
+  engine.sm.turn = 'player';
+  engine.state.hands.player = [new Tile(0, 1), new Tile(5, 6), new Tile(2, 2)];
+  const hint = engine.getHintTile();
+  assert.ok(hint);
+  assert.ok(engine.isTilePlayable(hint, 'player'));
+});

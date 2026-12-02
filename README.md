@@ -19,6 +19,7 @@ This repository implements a complete front-end dominoes experience focused on:
 - **Stricter draw/pass flow**: drawing is enabled only when the player has no playable tile, and passing is available only when the boneyard is empty
 - **Learning model persistence** via `localStorage`
 - **Model controls** in the main interface (export/import/reset/sync)
+- **Professional table UI** with a felt board, opponent tile backs, open-end badges, score progress bars, colored domino pips, hint highlighting, and optional click sounds
 - **Accessible UI elements** including ARIA labels, live regions, and keyboard activation for player tiles
 - **Responsive layout** with mobile-focused CSS rules
 - **Additional standalone builds/prototypes** included as `Down.html` and `index1.html`

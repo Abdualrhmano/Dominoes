@@ -157,6 +157,7 @@ export default class GameEngine {
     const playableIds = options.isTurn ? options.playableTiles.map(t => t.id) : [];
     this.ui.renderTrain(this.state.train);
     this.ui.renderHand(this.state.hands.player, playableIds);
+    if (this.ui.renderOpponent) this.ui.renderOpponent(this.state.hands.ai.length);
     this.ui.updateBoneyardCount(this.state.boneyard.length);
     this.ui.updateScoreboard(this.state.scores, this.state.round);
     if (this.ui.updateControls) {
@@ -226,6 +227,26 @@ export default class GameEngine {
       if (this.sm.turn === 'ai') this.scheduleAI(450);
     }
     return true;
+  }
+
+  getHintTile() {
+    const playable = this.getPlayableTiles(this.state.hands.player, 'player');
+    if (!playable.length) return null;
+    let best = null;
+    let bestScore = -Infinity;
+    for (const tile of playable) {
+      for (const side of this.getValidSides(tile, 'player')) {
+        let ends;
+        if (!this.state.train.length) ends = [tile.a, tile.b];
+        else if (side === 'left') ends = [tile.a === this.state.train[0].a ? tile.b : tile.a, this.state.train[this.state.train.length - 1].b];
+        else ends = [this.state.train[0].a, tile.a === this.state.train[this.state.train.length - 1].b ? tile.b : tile.a];
+        const remaining = this.state.hands.player.filter(t => t.id !== tile.id);
+        const control = remaining.filter(t => ends.includes(t.a) || ends.includes(t.b)).length;
+        const score = tile.sum() * 2 + (tile.isDouble() ? 14 : 0) + control * 5;
+        if (score > bestScore) { bestScore = score; best = tile; }
+      }
+    }
+    return best;
   }
 
   draw(who) {

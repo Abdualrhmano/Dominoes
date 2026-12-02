@@ -78,12 +78,12 @@
       <div class="score" aria-hidden="false">
         <div class="score-card" aria-live="polite">
           <h4>اللاعب</h4>
-          <p id="player-score">0</p>
+          <p id="player-score">0</p><div class="score-bar"><span id="player-progress"></span></div>
           <div class="muted">vs 101</div>
         </div>
         <div class="score-card" aria-live="polite">
           <h4 id="ai-name">وردتي</h4>
-          <p id="ai-score">0</p>
+          <p id="ai-score">0</p><div class="score-bar"><span id="ai-progress"></span></div>
           <div class="muted">vs 101</div>
         </div>
       </div>
@@ -105,6 +105,13 @@
     </header>
 
     <main class="panel board" role="main" aria-label="Game board">
+      <div class="opponent-strip" aria-label="Opponent hand">
+        <span class="ai-avatar">وردتي</span>
+        <div class="ai-backs" id="ai-hand-backs" aria-hidden="true"></div>
+        <span class="muted" id="ai-count">7 قطع</span>
+      </div>
+      <div class="end-badge end-left" id="end-left" aria-label="Left end">—</div>
+      <div class="end-badge end-right" id="end-right" aria-label="Right end">—</div>
       <div class="placement-hints" id="placement-hints" aria-hidden="true">
         <div class="hint-dot" id="hint-left"></div>
         <div class="hint-dot" id="hint-right"></div>
@@ -125,6 +132,8 @@
 
       <div style="display:flex; gap:8px; align-items:center;">
         <button id="draw-btn" class="btn">سحب</button>
+        <button id="hint-btn" class="btn">تلميح</button>
+        <button id="sound-btn" class="btn">الصوت: يعمل</button>
         <button id="end-turn-btn" class="btn primary">إنهاء الدور</button>
       </div>
     </footer>

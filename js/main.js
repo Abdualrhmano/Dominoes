@@ -69,6 +69,18 @@ ui.onEndTurn = () => {
   engine.endPlayerTurn();
 };
 
+ui.onHint = () => {
+  const tile = engine.getHintTile();
+  if (!tile) { ui.announce('لا توجد قطعة قابلة للعب'); return; }
+  ui.highlightHint(tile.id);
+  ui.announce(`جرّب قطعة ${tile.id}`);
+};
+
+ui.onToggleSound = () => {
+  const on = ui.toggleSound();
+  ui.announce(on ? 'الصوت يعمل' : 'الصوت صامت');
+};
+
 ui.onResetMatch = () => {
   if (confirm('إعادة المباراة؟ سيتم إعادة النقاط والجولات.')) {
     engine.resetMatch();

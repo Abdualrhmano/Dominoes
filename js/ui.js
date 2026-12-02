@@ -16,6 +16,17 @@ export default class UI {
     this.hintLeft = document.getElementById('hint-left');
     this.hintRight = document.getElementById('hint-right');
     this.sideChoiceEl = null;
+    this.aiBacksEl = document.getElementById('ai-hand-backs');
+    this.aiCountEl = document.getElementById('ai-count');
+    this.endLeftEl = document.getElementById('end-left');
+    this.endRightEl = document.getElementById('end-right');
+    this.playerProgressEl = document.getElementById('player-progress');
+    this.aiProgressEl = document.getElementById('ai-progress');
+    this.soundBtn = document.getElementById('sound-btn');
+    this.soundOn = true;
+    this.lastTrainLength = 0;
+    this.onHint = null;
+    this.onToggleSound = null;
 
     this.onTileClick = null;
     this.onDraw = null;
@@ -38,6 +49,9 @@ export default class UI {
     if (resetMatch) resetMatch.addEventListener('click', () => this.onResetMatch && this.onResetMatch());
     if (aiMode) aiMode.addEventListener('change', (e) => this.onAIModeChange && this.onAIModeChange(e.target.value));
     if (boneStack) boneStack.addEventListener('click', () => this.onDraw && this.onDraw());
+    const hintBtn = document.getElementById('hint-btn');
+    if (hintBtn) hintBtn.addEventListener('click', () => this.onHint && this.onHint());
+    if (this.soundBtn) this.soundBtn.addEventListener('click', () => this.onToggleSound && this.onToggleSound());
   }
 
   setAIMode(mode) {
@@ -51,6 +65,49 @@ export default class UI {
     if (this.playerScoreEl) this.playerScoreEl.textContent = String(scores.player || 0);
     if (this.aiScoreEl) this.aiScoreEl.textContent = String(scores.ai || 0);
     if (this.roundNumberEl) this.roundNumberEl.textContent = String(round || 1);
+    if (this.playerProgressEl) this.playerProgressEl.style.width = `${Math.min(100, ((scores.player || 0) / 101) * 100)}%`;
+    if (this.aiProgressEl) this.aiProgressEl.style.width = `${Math.min(100, ((scores.ai || 0) / 101) * 100)}%`;
+  }
+
+  renderOpponent(count = 0) {
+    if (this.aiBacksEl) {
+      this.aiBacksEl.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const back = document.createElement('span');
+        back.className = 'ai-back';
+        this.aiBacksEl.appendChild(back);
+      }
+    }
+    if (this.aiCountEl) this.aiCountEl.textContent = `${count} قطعة`;
+  }
+
+  highlightHint(tileId) {
+    if (!this.playerHandEl) return;
+    this.playerHandEl.querySelectorAll('.tile').forEach(el => {
+      el.classList.toggle('hint', el.getAttribute('data-id') === tileId);
+    });
+  }
+
+  toggleSound() {
+    this.soundOn = !this.soundOn;
+    if (this.soundBtn) this.soundBtn.textContent = this.soundOn ? 'الصوت: يعمل' : 'الصوت: صامت';
+    return this.soundOn;
+  }
+
+  _playClick() {
+    if (!this.soundOn) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = this._audioCtx || (this._audioCtx = new AudioCtx());
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = 660;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.1);
+    } catch (e) {}
   }
 
   updateBoneyardCount(count = 0) {
@@ -81,6 +138,7 @@ export default class UI {
     this.renderHand(state.hands ? state.hands.player : [], playableIds);
     this.updateBoneyardCount(state.boneyard ? state.boneyard.length : (state.boneyardCount || 0));
     this.updateScoreboard(state.scores || { player: 0, ai: 0 }, state.round || 1);
+    this.renderOpponent(state.hands && state.hands.ai ? state.hands.ai.length : 0);
   }
 
   renderTrain(train = []) {
@@ -92,6 +150,10 @@ export default class UI {
       el.classList.add('placed');
       this.trainWrap.appendChild(el);
     }
+    if (this.endLeftEl) this.endLeftEl.textContent = train.length ? String(train[0].a) : '—';
+    if (this.endRightEl) this.endRightEl.textContent = train.length ? String(train[train.length - 1].b) : '—';
+    if (train.length > this.lastTrainLength) this._playClick();
+    this.lastTrainLength = train.length;
     // scroll to end
     this.scrollTrainToEnd('right');
   }
@@ -170,6 +232,17 @@ export default class UI {
   hideSideChoice() {
     if (this.sideChoiceEl) this.sideChoiceEl.remove();
     this.sideChoiceEl = null;
+    this.aiBacksEl = document.getElementById('ai-hand-backs');
+    this.aiCountEl = document.getElementById('ai-count');
+    this.endLeftEl = document.getElementById('end-left');
+    this.endRightEl = document.getElementById('end-right');
+    this.playerProgressEl = document.getElementById('player-progress');
+    this.aiProgressEl = document.getElementById('ai-progress');
+    this.soundBtn = document.getElementById('sound-btn');
+    this.soundOn = true;
+    this.lastTrainLength = 0;
+    this.onHint = null;
+    this.onToggleSound = null;
     if (this.hintLeft) this.hintLeft.classList.remove('show');
     if (this.hintRight) this.hintRight.classList.remove('show');
   }
@@ -202,47 +275,26 @@ export default class UI {
   _renderPips(container, value) {
     container.innerHTML = '';
     const grid = document.createElement('div');
-    grid.style.display = 'grid';
-    grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
-    grid.style.gap = '4px';
-    grid.style.alignItems = 'center';
-    grid.style.justifyItems = 'center';
-    grid.style.width = '100%';
-    grid.style.height = '100%';
-
-    // simple mapping to show pips in 3x2 layout (visual only)
-    const positions = [0,1,2,3,4,5];
-    for (let i = 0; i < 6; i++) {
+    grid.className = 'pip-grid';
+    const show = new Set(this._pipIndicesForValue(value));
+    for (let i = 0; i < 9; i++) {
       const dot = document.createElement('div');
-      dot.className = 'pip';
-      dot.style.opacity = '0';
+      dot.className = `pip pip-v${value}` + (show.has(i) ? ' on' : '');
       grid.appendChild(dot);
     }
-
-    // show pips according to value (0..6)
-    const dots = container.querySelectorAll('.pip');
-    const showIndices = this._pipIndicesForValue(value);
-    showIndices.forEach(idx => {
-      if (dots[idx]) dots[idx].style.opacity = '1';
-    });
-
     container.appendChild(grid);
   }
 
   _pipIndicesForValue(v) {
-    // map 0..6 to indices in 6-slot grid (0..5)
-    // layout:
-    // [0][1][2]
-    // [3][4][5]
-    // We'll approximate classic pip patterns
+    // 3x3 layout: 0 1 2 / 3 4 5 / 6 7 8
     switch (v) {
       case 0: return [];
       case 1: return [4];
-      case 2: return [0,5];
-      case 3: return [0,4,5];
-      case 4: return [0,2,3,5];
-      case 5: return [0,2,3,4,5];
-      case 6: return [0,1,2,3,4,5];
+      case 2: return [0, 8];
+      case 3: return [0, 4, 8];
+      case 4: return [0, 2, 6, 8];
+      case 5: return [0, 2, 4, 6, 8];
+      case 6: return [0, 2, 3, 5, 6, 8];
       default: return [];
     }
   }

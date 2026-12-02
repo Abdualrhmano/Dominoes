@@ -100,19 +100,50 @@ export function playableTiles(hand, train) {
   return hand.filter(t => t.a === left || t.b === left || t.a === right || t.b === right);
 }
 
-export function chooseSide(tile, train, playerHand = []) {
-  if (!train || train.length === 0) return 'right';
+function resultingEnds(tile, train, side) {
+  if (!train || train.length === 0) return [tile.a, tile.b];
   const left = train[0].a;
   const right = train[train.length - 1].b;
-  const canLeft = tile.a === left || tile.b === left;
-  const canRight = tile.a === right || tile.b === right;
-  if (canLeft && !canRight) return 'left';
-  if (canRight && !canLeft) return 'right';
-  const leftEndAfter = (tile.a === left) ? tile.b : tile.a;
-  const rightEndAfter = (tile.a === right) ? tile.b : tile.a;
-  const leftScore = (model && model.endPreference[leftEndAfter]) || 1.0;
-  const rightScore = (model && model.endPreference[rightEndAfter]) || 1.0;
-  return leftScore <= rightScore ? 'left' : 'right';
+  if (side === 'left') return [tile.a === left ? tile.b : tile.a, right];
+  return [left, tile.a === right ? tile.b : tile.a];
+}
+
+function countMatches(hand, ends) {
+  return hand.reduce((count, tile) => count + (ends.includes(tile.a) || ends.includes(tile.b) ? 1 : 0), 0);
+}
+
+function evaluateMove(tile, train, aiHand, mode) {
+  const remaining = aiHand.filter(t => t.id !== tile.id);
+  const sides = [];
+  if (!train || train.length === 0) sides.push('right');
+  else {
+    const left = train[0].a;
+    const right = train[train.length - 1].b;
+    if (tile.a === left || tile.b === left) sides.push('left');
+    if (tile.a === right || tile.b === right) sides.push('right');
+  }
+  let best = null;
+  for (const side of sides) {
+    const ends = resultingEnds(tile, train, side);
+    const ownControl = countMatches(remaining, ends);
+    const uniqueEnds = new Set(ends).size;
+    let score = (tile.a + tile.b) * 2;
+    score += tile.a === tile.b ? 14 : 0;
+    score += ownControl * 7;
+    score += uniqueEnds === 2 ? 3 : 0;
+    if (remaining.length === 0) score += 100;
+    if (mode === 'learned' && model) {
+      score += (model.tileWeights[tile.id] || 1.0) * 4;
+      score += ends.reduce((sum, end) => sum + ((model.endPreference[end] || 1.0) - 1), 0) * 2;
+    }
+    if (!best || score > best.score) best = { tile, side, score };
+  }
+  return best;
+}
+
+export function chooseSide(tile, train, playerHand = []) {
+  const move = evaluateMove(tile, train, [tile], 'hard');
+  return move ? move.side : 'right';
 }
 
 function heuristicScore(tile) {
@@ -134,28 +165,15 @@ export function chooseMove(state, mode = 'hard') {
     const side = chooseSide(tile, train, state.hands.player || []);
     return { tile, side };
   }
-  const alpha = 0.7;
-  const beta = 0.3;
-  let best = null;
-  let bestScore = -Infinity;
-  for (const tile of playable) {
-    const h = heuristicScore(tile);
-    const w = model.tileWeights[tile.id] || 1.0;
-    const combined = alpha * h + beta * w * 10;
-    if (combined > bestScore) {
-      bestScore = combined;
-      best = tile;
-    }
-  }
-  const close = playable.filter(t => {
-    const h = heuristicScore(t);
-    const w = model.tileWeights[t.id] || 1.0;
-    const combined = alpha * h + beta * w * 10;
-    return (bestScore - combined) < 6;
-  });
+  const evaluated = playable
+    .map(tile => evaluateMove(tile, train, aiHand, mode))
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score);
+  if (!evaluated.length) return null;
+  if (mode === 'hard') return { tile: evaluated[0].tile, side: evaluated[0].side };
+  const close = evaluated.filter(move => evaluated[0].score - move.score < 5);
   const chosen = close[Math.floor(Math.random() * close.length)];
-  const side = chooseSide(chosen, train, state.hands.player || []);
-  return { tile: chosen, side };
+  return { tile: chosen.tile, side: chosen.side };
 }
 
 export function learnFromRound(summary) {

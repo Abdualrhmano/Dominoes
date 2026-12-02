@@ -79,6 +79,7 @@ export default class GameEngine {
 
     this.sm.phase = 'playing';
     this.sm.turn = this.state.starter;
+    this.syncUI();
     this.ui.updateStatus(this.sm.turn === 'player' ? 'دورك' : 'دور وردتي');
 
     if (this.sm.turn === 'ai') {
@@ -114,21 +115,58 @@ export default class GameEngine {
     return all[0].owner;
   }
 
-  isTilePlayable(tile, who) {
-    if (!tile || !who) return false;
+  getValidSides(tile, who) {
+    if (!tile || !who) return [];
     if (this.state.train.length === 0 && this.state.roundFirstMove && this.state.highestDouble) {
-      if (this.state.highestDouble.owner === who) return tile.id === this.state.highestDouble.tile.id;
-      return false;
+      if (this.state.highestDouble.owner === who && tile.id === this.state.highestDouble.tile.id) return ['right'];
+      return [];
     }
-    if (this.state.train.length === 0) return true;
+    if (this.state.train.length === 0) return ['right'];
     const left = this.state.train[0].a;
     const right = this.state.train[this.state.train.length - 1].b;
-    return tile.a === left || tile.b === left || tile.a === right || tile.b === right;
+    const sides = [];
+    if (tile.a === left || tile.b === left) sides.push('left');
+    if (tile.a === right || tile.b === right) sides.push('right');
+    return sides;
+  }
+
+  isTilePlayable(tile, who) {
+    return this.getValidSides(tile, who).length > 0;
   }
 
   getPlayableTiles(hand, who) {
     if (!Array.isArray(hand)) return [];
     return hand.filter(t => this.isTilePlayable(t, who));
+  }
+
+  getTurnOptions(who) {
+    const hand = who === 'player' ? this.state.hands.player : this.state.hands.ai;
+    const playableTiles = this.getPlayableTiles(hand, who);
+    const isTurn = this.sm.phase === 'playing' && this.sm.turn === who;
+    return {
+      playableTiles,
+      playableCount: playableTiles.length,
+      canDraw: isTurn && playableTiles.length === 0 && this.state.boneyard.length > 0,
+      canPass: isTurn && playableTiles.length === 0 && this.state.boneyard.length === 0,
+      isTurn
+    };
+  }
+
+  syncUI() {
+    const options = this.getTurnOptions('player');
+    const playableIds = options.isTurn ? options.playableTiles.map(t => t.id) : [];
+    this.ui.renderTrain(this.state.train);
+    this.ui.renderHand(this.state.hands.player, playableIds);
+    this.ui.updateBoneyardCount(this.state.boneyard.length);
+    this.ui.updateScoreboard(this.state.scores, this.state.round);
+    if (this.ui.updateControls) {
+      this.ui.updateControls({
+        canDraw: options.canDraw,
+        canPass: options.canPass,
+        isPlayerTurn: options.isTurn,
+        playableCount: options.playableCount
+      });
+    }
   }
 
   async placeTile(tile, who, side = 'right') {
@@ -137,29 +175,31 @@ export default class GameEngine {
 
     const hand = who === 'player' ? this.state.hands.player : this.state.hands.ai;
     const idx = hand.findIndex(t => t.id === tile.id);
-    if (who === 'player' && idx === -1) return false;
-    if (!this.isTilePlayable(tile, who)) return false;
+    if (idx === -1) return false;
+    const actualTile = hand[idx];
+    const validSides = this.getValidSides(actualTile, who);
+    if (!validSides.length) return false;
+    const chosenSide = validSides.includes(side) ? side : (validSides.length === 1 ? validSides[0] : null);
+    if (!chosenSide) return false;
+    side = chosenSide;
 
     this.state.animLock = true;
 
     try {
-      if (who === 'player') hand.splice(idx, 1);
-      else {
-        const aiIdx = this.state.hands.ai.findIndex(t => t.id === tile.id);
-        if (aiIdx >= 0) this.state.hands.ai.splice(aiIdx, 1);
-      }
-
-      const placed = tile.clone();
+      hand.splice(idx, 1);
+      const placed = actualTile.clone();
 
       if (this.state.train.length === 0) {
         this.state.train.push(placed);
       } else if (side === 'left') {
         const leftEnd = this.state.train[0].a;
-        if (placed.b !== leftEnd) [placed.a, placed.b] = [placed.b, placed.a];
+        if (placed.a === leftEnd && placed.b !== leftEnd) [placed.a, placed.b] = [placed.b, placed.a];
+        if (placed.b !== leftEnd) throw new Error('Tile does not match the left end');
         this.state.train.unshift(placed);
       } else {
         const rightEnd = this.state.train[this.state.train.length - 1].b;
-        if (placed.a !== rightEnd) [placed.a, placed.b] = [placed.b, placed.a];
+        if (placed.b === rightEnd && placed.a !== rightEnd) [placed.a, placed.b] = [placed.b, placed.a];
+        if (placed.a !== rightEnd) throw new Error('Tile does not match the right end');
         this.state.train.push(placed);
       }
 
@@ -167,9 +207,7 @@ export default class GameEngine {
 
       if (this.state.roundFirstMove) this.state.roundFirstMove = false;
 
-      this.ui.renderTrain(this.state.train);
-      this.ui.renderHand(this.state.hands.player);
-      this.ui.updateBoneyardCount(this.state.boneyard.length);
+      this.syncUI();
       this.ui.announce(`${who === 'player' ? 'اللاعب' : 'وردتي'} لعب ${tile.id}`);
 
       await sleep(this.motion.snapMs + 40);
@@ -183,6 +221,7 @@ export default class GameEngine {
     const roundOver = this.checkRoundEnd();
     if (!roundOver) {
       this.sm.turn = this.sm.turn === 'player' ? 'ai' : 'player';
+      this.syncUI();
       this.ui.updateStatus(this.sm.turn === 'player' ? 'دورك' : 'دور وردتي');
       if (this.sm.turn === 'ai') this.scheduleAI(450);
     }
@@ -192,14 +231,11 @@ export default class GameEngine {
   draw(who) {
     if (!this.state.boneyard.length) return null;
     const tile = this.state.boneyard.pop();
-    if (who === 'player') {
-      this.state.hands.player.push(tile);
-      this.ui.renderHand(this.state.hands.player);
-    } else {
-      this.state.hands.ai.push(tile);
-    }
-    this.ui.updateBoneyardCount(this.state.boneyard.length);
+    if (who === 'player') this.state.hands.player.push(tile);
+    else this.state.hands.ai.push(tile);
+    this.syncUI();
     this.ui.announce(`${who === 'player' ? 'اللاعب' : 'وردتي'} سحب قطعة`);
+    this.checkRoundEnd();
     return tile;
   }
 
@@ -329,8 +365,11 @@ export default class GameEngine {
             this.scheduleAI(300);
           } else {
             this.ui.announce('وردتي تمرر الدور');
-            this.sm.turn = 'player';
-            this.ui.updateStatus('دورك');
+            if (!this.checkRoundEnd()) {
+              this.sm.turn = 'player';
+              this.syncUI();
+              this.ui.updateStatus('دورك');
+            }
           }
           return;
         }
@@ -345,10 +384,22 @@ export default class GameEngine {
   }
 
   endPlayerTurn() {
-    if (this.sm.phase !== 'playing' || this.sm.turn !== 'player') return;
+    if (this.sm.phase !== 'playing' || this.sm.turn !== 'player') return false;
+    const options = this.getTurnOptions('player');
+    if (options.playableCount > 0) {
+      this.ui.announce('لديك قطعة قابلة للعب');
+      return false;
+    }
+    if (this.state.boneyard.length > 0) {
+      this.ui.announce('اسحب من البونيارد أولاً');
+      return false;
+    }
+    if (this.checkRoundEnd()) return true;
     this.sm.turn = 'ai';
+    this.syncUI();
     this.ui.updateStatus('دور وردتي');
     this.scheduleAI(400);
+    return true;
   }
 
   resetMatch() {

@@ -15,6 +15,8 @@ This repository implements a complete front-end dominoes experience focused on:
 
 - **Client-only gameplay engine** in modular JavaScript (`js/engine.js`, `js/ui.js`, `js/ai.js`)
 - **Multiple AI modes** (`easy`, `hard`, `learned`) in the main app
+- **Valid-side placement flow**: playable tiles are highlighted, tiles that match both ends ask for a left/right choice, and invalid-side placement is rejected by the engine
+- **Stricter draw/pass flow**: drawing is enabled only when the player has no playable tile, and passing is available only when the boneyard is empty
 - **Learning model persistence** via `localStorage`
 - **Model controls** in the main interface (export/import/reset/sync)
 - **Accessible UI elements** including ARIA labels, live regions, and keyboard activation for player tiles
@@ -30,6 +32,14 @@ This repository implements a complete front-end dominoes experience focused on:
   - `localStorage`
   - Canvas 2D
   - DOM events and accessibility attributes
+
+## Testing
+
+Run the engine regression tests with Node.js:
+
+```bash
+node --test tests/dominoes.test.mjs
+```
 
 ## Local Development / Running
 

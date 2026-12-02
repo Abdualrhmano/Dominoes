@@ -75,8 +75,8 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,"Segoe UI",Arial; -we
 .train-wrap::-webkit-scrollbar-thumb{ background: rgba(0,0,0,0.12); border-radius:8px; }
 
 /* Placement hints */
-.placement-hints { position:absolute; top:50%; transform:translateY(-50%); left:12px; display:flex; gap:8px; z-index:30; pointer-events:none; }
-.hint-dot { width:12px; height:12px; border-radius:50%; background: linear-gradient(180deg,var(--accent-cyan), #00d4ff); box-shadow: 0 8px 20px rgba(0,166,199,0.08); opacity:0; transform:scale(0.6); transition: all var(--motion-fast) var(--easing); }
+.placement-hints { position:absolute; top:50%; transform:translateY(-50%); left:12px; right:12px; display:flex; justify-content:space-between; z-index:30; pointer-events:none; }
+.hint-dot { width:16px; height:16px; border-radius:50%; background: linear-gradient(180deg,var(--accent-cyan), #00d4ff); box-shadow: 0 8px 20px rgba(0,166,199,0.35); opacity:0; transform:scale(0.6); transition: all var(--motion-fast) var(--easing); }
 .hint-dot.show{ opacity:1; transform:scale(1); }
 
 /* Boneyard */
@@ -91,6 +91,7 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,"Segoe UI",Arial; -we
   transition: transform var(--motion-fast) var(--easing);
 }
 .bone-stack:active{ transform: translateY(2px); }
+.bone-stack.disabled{ opacity:.45; cursor:not-allowed; }
 
 /* Tile visuals: white tile, black pips */
 .tile {
@@ -123,7 +124,13 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,"Segoe UI",Arial; -we
 .tile:focus { outline: 3px solid rgba(0,0,0,0.06); outline-offset:4px; }
 
 /* playable highlight */
-.tile.playable { box-shadow: 0 22px 70px rgba(0,0,0,0.12); transform: translateY(-10px) scale(1.04); border:1px solid rgba(0,0,0,0.08); }
+.tile.playable { box-shadow: 0 22px 70px rgba(0,166,199,0.28); transform: translateY(-10px) scale(1.04); border:2px solid rgba(0,166,199,0.55); }
+.tile.not-playable { opacity:.55; filter:saturate(.65); }
+.tile.not-playable:hover { transform:none; }
+.tile.double { width:52px; height:92px; flex-direction:column; }
+.tile.double .divider { width:100%; height:2px; margin:6px 0; }
+.side-choice { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:50; display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; max-width:min(92%, 560px); padding:10px 12px; border-radius:14px; background:rgba(7,16,24,.92); color:#fff; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+.btn:disabled { opacity:.45; cursor:not-allowed; transform:none; }
 
 /* Footer / Player hand */
 .footer { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#fff; }
@@ -181,5 +188,6 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,"Segoe UI",Arial; -we
 /* Small screens tile size */
 @media (max-width:640px){
   .tile{ width:72px; height:40px; padding:6px; border-radius:8px; }
+  .tile.double{ width:42px; height:72px; }
   .bone-stack{ width:60px; height:36px; }
                    }

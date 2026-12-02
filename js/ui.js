@@ -11,6 +11,11 @@ export default class UI {
     this.statusEl = document.getElementById('status');
     this.liveAnnouncer = document.getElementById('live-announcer');
     this.boneStack = document.getElementById('bone-stack');
+    this.drawBtn = document.getElementById('draw-btn');
+    this.endTurnBtn = document.getElementById('end-turn-btn');
+    this.hintLeft = document.getElementById('hint-left');
+    this.hintRight = document.getElementById('hint-right');
+    this.sideChoiceEl = null;
 
     this.onTileClick = null;
     this.onDraw = null;
@@ -71,9 +76,9 @@ export default class UI {
     setTimeout(() => { this.updateStatus(prev || ''); }, 2500);
   }
 
-  renderAll(state) {
+  renderAll(state, playableIds = []) {
     this.renderTrain(state.train || []);
-    this.renderHand(state.hands ? state.hands.player : []);
+    this.renderHand(state.hands ? state.hands.player : [], playableIds);
     this.updateBoneyardCount(state.boneyard ? state.boneyard.length : (state.boneyardCount || 0));
     this.updateScoreboard(state.scores || { player: 0, ai: 0 }, state.round || 1);
   }
@@ -91,12 +96,18 @@ export default class UI {
     this.scrollTrainToEnd('right');
   }
 
-  renderHand(hand = []) {
+  renderHand(hand = [], playableIds = []) {
     if (!this.playerHandEl) return;
     this.playerHandEl.innerHTML = '';
+    const playable = new Set(playableIds);
     for (const tile of hand) {
       const el = this._createTileElement(tile, true);
-      el.tabIndex = 0;
+      const isPlayable = playable.has(tile.id);
+      el.classList.toggle('playable', isPlayable);
+      el.classList.toggle('not-playable', !isPlayable);
+      el.setAttribute('aria-disabled', isPlayable ? 'false' : 'true');
+      el.title = isPlayable ? 'قطعة قابلة للعب' : 'لا تطابق طرفي السلسلة الآن';
+      el.tabIndex = isPlayable ? 0 : -1;
       el.addEventListener('click', () => this.onTileClick && this.onTileClick(tile));
       el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -108,9 +119,64 @@ export default class UI {
     }
   }
 
+  updateControls({ canDraw = false, canPass = false, isPlayerTurn = false, playableCount = 0 } = {}) {
+    if (this.drawBtn) {
+      this.drawBtn.disabled = !canDraw;
+      this.drawBtn.textContent = canDraw ? 'سحب' : 'السحب غير متاح';
+    }
+    if (this.endTurnBtn) {
+      this.endTurnBtn.disabled = !canPass;
+      this.endTurnBtn.textContent = canPass ? 'تمرير الدور' : (playableCount > 0 ? 'العب قطعة أولاً' : 'إنهاء الدور');
+    }
+    if (this.boneStack) {
+      this.boneStack.setAttribute('aria-disabled', canDraw ? 'false' : 'true');
+      this.boneStack.classList.toggle('disabled', !canDraw);
+    }
+    if (!isPlayerTurn) this.hideSideChoice();
+  }
+
+  showSideChoice(tile, sides, onChoose) {
+    this.hideSideChoice();
+    const board = document.querySelector('.board');
+    if (!board) return;
+    if (this.hintLeft) this.hintLeft.classList.toggle('show', sides.includes('left'));
+    if (this.hintRight) this.hintRight.classList.toggle('show', sides.includes('right'));
+    const box = document.createElement('div');
+    box.className = 'side-choice';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'اختر طرف اللعب');
+    const label = document.createElement('span');
+    label.textContent = `العب ${tile.id} على أي طرف؟`;
+    box.appendChild(label);
+    for (const side of sides) {
+      const btn = document.createElement('button');
+      btn.className = 'btn primary';
+      btn.textContent = side === 'left' ? 'يسار' : 'يمين';
+      btn.addEventListener('click', () => {
+        this.hideSideChoice();
+        onChoose && onChoose(side);
+      });
+      box.appendChild(btn);
+    }
+    const cancel = document.createElement('button');
+    cancel.className = 'btn';
+    cancel.textContent = 'إلغاء';
+    cancel.addEventListener('click', () => this.hideSideChoice());
+    box.appendChild(cancel);
+    board.appendChild(box);
+    this.sideChoiceEl = box;
+  }
+
+  hideSideChoice() {
+    if (this.sideChoiceEl) this.sideChoiceEl.remove();
+    this.sideChoiceEl = null;
+    if (this.hintLeft) this.hintLeft.classList.remove('show');
+    if (this.hintRight) this.hintRight.classList.remove('show');
+  }
+
   _createTileElement(tile, interactive = false) {
     const wrapper = document.createElement('div');
-    wrapper.className = 'tile';
+    wrapper.className = tile.a === tile.b ? 'tile double' : 'tile';
     wrapper.setAttribute('data-id', tile.id || `${tile.a}-${tile.b}`);
     wrapper.setAttribute('role', interactive ? 'button' : 'img');
     wrapper.setAttribute('aria-label', `قطعة ${tile.a} و ${tile.b}`);

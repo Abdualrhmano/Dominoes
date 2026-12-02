@@ -34,16 +34,28 @@ ui.onTileClick = async (tile) => {
     ui.announce('ليس دورك الآن');
     return;
   }
-  if (!engine.isTilePlayable(tile, 'player')) {
-    ui.announce('القطعة غير قابلة لللعب');
+  const sides = engine.getValidSides(tile, 'player');
+  if (!sides.length) {
+    ui.announce('القطعة غير قابلة للعب');
     return;
   }
-  await engine.placeTile(tile, 'player', 'right');
+  if (sides.length === 1) {
+    await engine.placeTile(tile, 'player', sides[0]);
+    return;
+  }
+  ui.showSideChoice(tile, sides, async (side) => {
+    await engine.placeTile(tile, 'player', side);
+  });
 };
 
 ui.onDraw = () => {
   if (engine.sm.phase !== 'playing' || engine.sm.turn !== 'player') {
     ui.announce('لا يمكنك السحب الآن');
+    return;
+  }
+  const options = engine.getTurnOptions('player');
+  if (options.playableCount > 0) {
+    ui.announce('لديك قطعة قابلة للعب');
     return;
   }
   if (engine.state.boneyard.length === 0) {

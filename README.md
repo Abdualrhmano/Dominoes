@@ -55,6 +55,7 @@ No build step or package installation is required.
 ```text
 Dominoes/
 ├── index.html              # Main entry (landing + game app)
+├── games.html              # Web game hub: Dominoes + Ludo + Memory
 ├── css/
 │   └── styles.css          # Main styling and responsive rules
 ├── js/

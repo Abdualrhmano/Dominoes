@@ -1,0 +1,1714 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مركز ألعاب وردتي</title><style>:root{
+  --ink:#071018;
+  --navy:#071423;
+  --felt:#0d5c46;
+  --felt-2:#083f31;
+  --gold:#f5c451;
+  --gold-2:#ffdf8e;
+  --cyan:#35d0ff;
+  --ivory:#fffdf4;
+  --ivory-2:#f3ead2;
+  --muted:#9fb3c8;
+  --panel-border:rgba(255,255,255,.16);
+  --shadow:0 24px 70px rgba(0,0,0,.45);
+  --radius:18px;
+  --motion:180ms cubic-bezier(.2,.9,.3,1);
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+  color:#fff;
+  background:
+    radial-gradient(1100px 520px at 85% -10%, rgba(53,208,255,.22), transparent 60%),
+    radial-gradient(900px 500px at 0% 110%, rgba(245,196,81,.16), transparent 55%),
+    linear-gradient(160deg,var(--navy),#04101f 70%);
+}
+button,select{font:inherit}
+.app,.landing-inner{max-width:1240px;margin:0 auto;padding:22px;display:flex;flex-direction:column;gap:16px}
+.panel{
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.05));
+  border:1px solid var(--panel-border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(10px) saturate(130%);
+  padding:14px;
+}
+/* Landing */
+.landing{min-height:100vh;display:flex;align-items:center;padding:28px 0}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:stretch}
+.hero-left,.hero-right{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid var(--panel-border);border-radius:24px;box-shadow:var(--shadow);padding:26px}
+.brand{margin:0 0 10px;font-size:clamp(30px,5vw,54px);line-height:1.05;background:linear-gradient(90deg,#fff,var(--gold-2),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--muted);font-size:18px;line-height:1.7;margin:0 0 20px}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.features{list-style:none;padding:0;margin:18px 0;display:grid;gap:8px;color:#dbeafe}
+.features li{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:9px 12px}
+.controls-compact{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.animated-canvas{border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.hero-caption{margin-top:10px;text-align:center}
+.preview{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mini-board{height:150px;border-radius:16px;background:radial-gradient(circle at 50% 35%,#12755a,var(--felt-2));display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.14)}
+.landing-footer{text-align:center}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.10);color:#fff;cursor:pointer;transition:transform var(--motion),box-shadow var(--motion),background var(--motion)}
+.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.16)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#231600;border-color:rgba(255,255,255,.35);font-weight:800;box-shadow:0 10px 26px rgba(245,196,81,.28)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+select.btn{appearance:none}
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.score{display:flex;gap:12px;flex-wrap:wrap}
+.score-card{min-width:170px;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.16);text-align:center}
+.score-card h4{margin:0;color:var(--gold-2);font-size:14px}
+.score-card p{margin:4px 0;font-size:28px;font-weight:900;line-height:1}
+.score-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:8px}
+.score-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width 300ms ease}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#status{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);padding:8px 12px;border-radius:999px;color:#fff!important}
+/* Board */
+.board{position:relative;min-height:440px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#14805f 0,#0d5c46 45%,#07382b 100%);border:1px solid rgba(255,255,255,.18)}
+.board:before{content:"";position:absolute;inset:14px;border:1px solid rgba(255,255,255,.14);border-radius:16px;pointer-events:none}
+.opponent-strip{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 12px}
+.ai-avatar{font-weight:900;color:var(--gold-2)}
+.ai-backs{display:flex;gap:3px}
+.ai-back{width:16px;height:26px;border-radius:4px;background:linear-gradient(160deg,#12365e,#071423);border:1px solid rgba(255,255,255,.35);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.end-badge{position:absolute;top:64px;z-index:20;min-width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);color:#fff}
+.end-left{left:16px}.end-right{right:16px}
+.placement-hints{position:absolute;top:50%;left:14px;right:14px;transform:translateY(-50%);display:flex;justify-content:space-between;z-index:25;pointer-events:none}
+.hint-dot{width:18px;height:18px;border-radius:50%;background:var(--cyan);box-shadow:0 0 24px rgba(53,208,255,.8);opacity:0;transform:scale(.5);transition:all var(--motion)}
+.hint-dot.show{opacity:1;transform:scale(1)}
+.boneyard{position:absolute;top:64px;right:70px;z-index:20;display:flex;align-items:center;gap:8px}
+.bone-stack{width:76px;height:48px;border-radius:12px;background:linear-gradient(160deg,#fff,var(--ivory-2));color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;box-shadow:0 12px 26px rgba(0,0,0,.3);border:1px solid rgba(0,0,0,.08)}
+.bone-stack.disabled{opacity:.45;cursor:not-allowed}
+#boneyard-count{background:rgba(0,0,0,.35);padding:6px 10px;border-radius:999px;color:#fff}
+.train-wrap{position:absolute;inset:112px 18px 18px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;align-items:center;gap:8px;overflow:auto;padding:12px;scroll-behavior:smooth}
+.train-wrap::-webkit-scrollbar{height:8px;width:8px}.train-wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:99px}
+/* Tiles */
+.tile{position:relative;display:inline-flex;align-items:center;justify-content:space-between;gap:5px;width:98px;height:52px;padding:7px;border-radius:12px;background:linear-gradient(165deg,#fffef8,var(--ivory) 55%,var(--ivory-2));color:var(--ink);border:1px solid rgba(80,60,20,.18);box-shadow:0 10px 24px rgba(0,0,0,.28),inset 0 1px 0 #fff,inset 0 -3px 8px rgba(120,90,30,.12);user-select:none;transition:transform var(--motion),box-shadow var(--motion),opacity var(--motion)}
+.tile .half{flex:1;height:100%;display:flex;align-items:center;justify-content:center}
+.tile .divider{position:relative;width:2px;height:82%;border-radius:2px;background:linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,.22))}
+.tile .divider:after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#c9a227;transform:translate(-50%,-50%);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.pip-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;align-items:center;justify-items:center}
+.pip{width:9px;height:9px;border-radius:50%;opacity:0;box-shadow:inset 0 1px 2px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.25)}
+.pip.on{opacity:1}
+.pip-v1{background:#d92d20}.pip-v2{background:#175cd3}.pip-v3{background:#067647}.pip-v4{background:#6941c6}.pip-v5{background:#dc6803}.pip-v6{background:#363f72}
+.tile.double{width:54px;height:98px;flex-direction:column}
+.tile.double .divider{width:82%;height:2px}
+.train-wrap .tile{width:82px;height:46px;border-radius:10px}
+.train-wrap .tile.double{width:46px;height:82px}
+.train-wrap .pip{width:7px;height:7px}
+.tile.placed{animation:snap 320ms cubic-bezier(.2,.9,.3,1) both}
+@keyframes snap{0%{transform:scale(.65) rotate(-5deg);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+/* Player dock */
+.footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.hand{display:flex;gap:10px;align-items:flex-end;justify-content:center;flex-wrap:wrap;flex:1;padding:12px;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12)}
+.hand .tile{cursor:pointer}
+.hand .tile.playable{border:2px solid rgba(245,196,81,.9);box-shadow:0 0 0 4px rgba(245,196,81,.16),0 16px 34px rgba(0,0,0,.35);transform:translateY(-8px)}
+.hand .tile.playable:hover{transform:translateY(-14px) scale(1.04)}
+.hand .tile.not-playable{opacity:.48;filter:saturate(.55)}
+.hand .tile.hint{border-color:var(--cyan);box-shadow:0 0 0 5px rgba(53,208,255,.22),0 16px 34px rgba(0,0,0,.35);transform:translateY(-14px) scale(1.05)}
+.tile:focus{outline:3px solid rgba(53,208,255,.7);outline-offset:3px}
+.side-choice{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:min(94%,620px);padding:12px;border-radius:16px;background:rgba(4,16,31,.94);border:1px solid rgba(255,255,255,.2);box-shadow:var(--shadow)}
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(2,8,18,.72);backdrop-filter:blur(8px)}
+.modal{width:min(680px,92%);padding:24px;border-radius:22px;background:linear-gradient(180deg,#fffef8,#f6ecd2);color:var(--ink);box-shadow:var(--shadow);text-align:center}
+.modal h2{margin-top:0;font-size:30px}
+.muted{color:var(--muted);font-size:13px}
+.sr-only{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media (max-width:900px){
+  .hero,.preview{grid-template-columns:1fr}
+  .app,.landing-inner{padding:12px}
+  .board{min-height:500px}
+  .boneyard{right:16px;top:112px}
+}
+@media (max-width:640px){
+  .score-card{min-width:132px}
+  .tile{width:76px;height:44px;padding:5px;border-radius:10px}
+  .tile.double{width:44px;height:76px}
+  .train-wrap .tile{width:64px;height:38px}
+  .train-wrap .tile.double{width:38px;height:64px}
+  .pip{width:6px;height:6px}
+  .opponent-strip{max-width:92%}
+}
+
+
+.hub-shell{max-width:1240px;margin:0 auto;padding:22px}
+.hub-header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.hub-title{margin:0;font-size:clamp(28px,4vw,44px);background:linear-gradient(90deg,#fff,#ffdf8e,#35d0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab.active{background:linear-gradient(180deg,#ffdf8e,#f5c451);color:#231600;font-weight:900}
+.game-panel{margin-top:14px}
+.game-panel .app{max-width:none;padding:0}
+.ludo-wrap{display:grid;grid-template-columns:minmax(300px,560px) 1fr;gap:16px;align-items:start}
+.ludo-board{position:relative;width:min(92vw,560px);aspect-ratio:1;margin:auto;background:radial-gradient(circle at 50% 50%,#fff7d6,#f3ead2 55%,#d8c79a);border-radius:22px;border:6px solid #5b3a17;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
+.ludo-cell{position:absolute;width:8.2%;height:8.2%;border-radius:22%;background:#fffdf4;border:1px solid rgba(80,60,20,.25);display:flex;align-items:center;justify-content:center;font-size:12px;color:#8a6d2f}
+.ludo-cell.safe{background:#ffe9a8}
+.ludo-cell.start-human{background:#ffd6d1}.ludo-cell.start-cpu{background:#d3e8ff}
+.ludo-center{position:absolute;left:41%;top:41%;width:18%;height:18%;border-radius:50%;background:linear-gradient(135deg,#f5c451,#35d0ff);display:flex;align-items:center;justify-content:center;font-weight:900;color:#071018;border:3px solid #fff}
+.ludo-token{position:absolute;width:5.6%;height:5.6%;border-radius:50%;border:2px solid #fff;box-shadow:0 5px 12px rgba(0,0,0,.3);cursor:pointer;z-index:5;transform:translate(-50%,-50%)}
+.ludo-token.human{background:#d92d20}.ludo-token.cpu{background:#175cd3}
+.ludo-token.movable{outline:3px solid #f5c451;animation:pulse 700ms infinite alternate}
+@keyframes pulse{from{scale:1}to{scale:1.18}}
+.dice{font-size:54px;line-height:1}
+.token-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(64px,110px));gap:10px;justify-content:center}
+.mem-card{aspect-ratio:1;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(160deg,#12365e,#071423);color:#fff;font-size:34px;cursor:pointer;box-shadow:0 12px 26px rgba(0,0,0,.3)}
+.mem-card.open{background:linear-gradient(160deg,#fffef8,#f3ead2);color:#071018}
+.mem-card.matched{opacity:.55;cursor:default}
+@media(max-width:900px){.ludo-wrap{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div class="hub-shell">
+  <header class="hub-header">
+    <div><h1 class="hub-title">مركز ألعاب وردتي</h1><div class="muted">دومينو واقعي، لودو، ولعبة ذاكرة خفيفة — كلها من الويب</div></div>
+    <nav class="tabs" aria-label="Games">
+      <button class="btn tab active" data-game="domino">دومينو</button>
+      <button class="btn tab" data-game="ludo">لودو</button>
+      <button class="btn tab" data-game="memory">ذاكرة</button>
+    </nav>
+  </header>
+  <section class="game-panel" id="domino-panel"><div class="app" id="app">
+    <header class="panel header" role="banner" aria-label="Scoreboard">
+      <div class="score" aria-hidden="false">
+        <div class="score-card" aria-live="polite">
+          <h4>اللاعب</h4>
+          <p id="player-score">0</p><div class="score-bar"><span id="player-progress"></span></div>
+          <div class="muted">vs 101</div>
+        </div>
+        <div class="score-card" aria-live="polite">
+          <h4 id="ai-name">وردتي</h4>
+          <p id="ai-score">0</p><div class="score-bar"><span id="ai-progress"></span></div>
+          <div class="muted">vs 101</div>
+        </div>
+      </div>
+
+      <div class="muted">الجولة <strong id="round-number">1</strong></div>
+
+      <div class="controls">
+        <select id="ai-mode" class="btn" title="AI Mode" aria-label="AI Mode">
+          <option value="easy">وردتي: سهل</option>
+          <option value="hard">وردتي: صعب</option>
+          <option value="learned" selected>وردتي: متعلّم</option>
+        </select>
+
+        <button id="sync-model" class="btn" title="مزامنة نموذج وردتي" aria-label="مزامنة نموذج وردتي">مزامنة نموذج وردتي</button>
+
+        <button id="reset-match" class="btn">إعادة المباراة</button>
+        <div class="muted" id="status">جاهز</div>
+      </div>
+    </header>
+
+    <main class="panel board" role="main" aria-label="Game board">
+      <div class="opponent-strip" aria-label="Opponent hand">
+        <span class="ai-avatar">وردتي</span>
+        <div class="ai-backs" id="ai-hand-backs" aria-hidden="true"></div>
+        <span class="muted" id="ai-count">7 قطع</span>
+      </div>
+      <div class="end-badge end-left" id="end-left" aria-label="Left end">—</div>
+      <div class="end-badge end-right" id="end-right" aria-label="Right end">—</div>
+      <div class="placement-hints" id="placement-hints" aria-hidden="true">
+        <div class="hint-dot" id="hint-left"></div>
+        <div class="hint-dot" id="hint-right"></div>
+      </div>
+
+      <div class="boneyard" id="boneyard">
+        <div class="bone-stack" id="bone-stack" role="button" aria-label="Boneyard">السحب</div>
+        <div class="muted" id="boneyard-count">28</div>
+      </div>
+
+      <div class="train-wrap" id="train-wrap" role="list" aria-label="Domino train"></div>
+
+      <div class="sr-only" id="live-announcer" aria-live="polite"></div>
+    </main>
+
+    <footer class="panel footer" role="contentinfo">
+      <div class="hand" id="player-hand" aria-label="Player hand"></div>
+
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="draw-btn" class="btn">سحب</button>
+        <button id="hint-btn" class="btn">تلميح</button>
+        <button id="sound-btn" class="btn">الصوت: يعمل</button>
+        <button id="end-turn-btn" class="btn primary">إنهاء الدور</button>
+      </div>
+    </footer>
+
+    <div id="modal-root" aria-hidden="true"></div>
+    <canvas id="confetti" style="position:fixed; inset:0; pointer-events:none; z-index:80; display:none;"></canvas>
+  </div>
+
+  </section>
+  <section class="game-panel panel" id="ludo-panel" hidden>
+    <h2>لودو</h2>
+    <div class="ludo-wrap">
+      <div class="ludo-board" id="ludo-board"><div class="ludo-center">HOME</div></div>
+      <div>
+        <div class="dice" id="ludo-dice">🎲</div>
+        <p id="ludo-status">دورك: ارمِ النرد</p>
+        <button class="btn primary" id="ludo-roll">ارمِ النرد</button>
+        <button class="btn" id="ludo-restart">إعادة</button>
+        <div class="token-list" id="ludo-tokens"></div>
+        <p class="muted">تحتاج 6 للخروج من القاعدة. أسر قطع الخصم بإرسالها للقاعدة، والخلايا النجمية آمنة.</p>
+      </div>
+    </div>
+  </section>
+  <section class="game-panel panel" id="memory-panel" hidden>
+    <h2>لعبة الذاكرة</h2>
+    <p id="memory-status">الحركات: 0</p>
+    <div class="memory-grid" id="memory-grid"></div>
+    <p><button class="btn primary" id="memory-restart">لعبة جديدة</button></p>
+  </section>
+</div>
+<script type="module">// js/tile.js
+class Tile {
+  constructor(a, b) {
+    this.a = Number(a);
+    this.b = Number(b);
+    this.id = `${Math.min(this.a, this.b)}-${Math.max(this.a, this.b)}`;
+  }
+
+  isDouble() {
+    return this.a === this.b;
+  }
+
+  sum() {
+    return this.a + this.b;
+  }
+
+  clone() {
+    const t = new Tile(this.a, this.b);
+    // preserve original orientation if needed by caller
+    t.a = this.a;
+    t.b = this.b;
+    t.id = this.id;
+    return t;
+  }
+
+  // Ensure tile can be serialized/deserialized safely
+  toJSON() {
+    return { a: this.a, b: this.b, id: this.id };
+  }
+
+  static fromJSON(obj) {
+    if (!obj) return null;
+    const t = new Tile(obj.a, obj.b);
+    t.id = obj.id || `${Math.min(t.a, t.b)}-${Math.max(t.a, t.b)}`;
+    return t;
+  }
+}
+
+
+// js/utils.js
+function shuffle(array) {
+  if (!Array.isArray(array)) return array;
+  // Fisher-Yates shuffle (in-place)
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = array[i];
+    array[i] = array[j];
+    array[j] = tmp;
+  }
+  return array;
+}
+
+function sleep(ms = 0) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function deepClone(obj) {
+  if (obj === null || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(deepClone);
+  const out = {};
+  for (const k in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, k)) out[k] = deepClone(obj[k]);
+  }
+  return out;
+}
+
+function uid(prefix = '') {
+  return `${prefix}${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function safeParseJSON(text, fallback = null) {
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    return fallback;
+  }
+}
+
+
+// js/ai.js
+const STORAGE_PREFIX = 'dominoes_ai_wardati_';
+const DEFAULT_MODEL_NAME = 'wardati_v1';
+const MAX_PIP = 6;
+let MODEL_NAME = DEFAULT_MODEL_NAME;
+let model = null;
+let replayBuffer = [];
+
+function storageKey(name) {
+  return STORAGE_PREFIX + name;
+}
+
+function defaultModel() {
+  const tileWeights = {};
+  for (let a = 0; a <= MAX_PIP; a++) {
+    for (let b = a; b <= MAX_PIP; b++) {
+      const id = `${a}-${b}`;
+      tileWeights[id] = 1.0;
+    }
+  }
+  const endPreference = Array(MAX_PIP + 1).fill(1.0);
+  return {
+    tileWeights,
+    endPreference,
+    meta: { gamesPlayed: 0, roundsSeen: 0, lastUpdated: Date.now() }
+  };
+}
+
+function saveModel() {
+  try {
+    const key = storageKey(MODEL_NAME);
+    localStorage.setItem(key, JSON.stringify(model));
+    model.meta.lastUpdated = Date.now();
+  } catch (e) {
+    console.warn('Wardati: failed to save model', e);
+  }
+}
+
+function loadModel(name) {
+  try {
+    const key = storageKey(name);
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.tileWeights && parsed.endPreference) return parsed;
+    return null;
+  } catch (e) {
+    console.warn('Wardati: failed to load model', e);
+    return null;
+  }
+}
+
+function init(modelName = DEFAULT_MODEL_NAME) {
+  MODEL_NAME = modelName || DEFAULT_MODEL_NAME;
+  const loaded = loadModel(MODEL_NAME);
+  if (loaded) model = loaded;
+  else {
+    model = defaultModel();
+    saveModel();
+  }
+  return getModelSnapshot();
+}
+
+function getModelSnapshot() {
+  if (!model) init();
+  return JSON.parse(JSON.stringify(model));
+}
+
+function resetModel(name = MODEL_NAME) {
+  MODEL_NAME = name || DEFAULT_MODEL_NAME;
+  model = defaultModel();
+  saveModel();
+  replayBuffer = [];
+  return getModelSnapshot();
+}
+
+function importModel(json) {
+  try {
+    if (json && json.tileWeights && json.endPreference) {
+      model = json;
+      saveModel();
+      return true;
+    }
+    return false;
+  } catch (e) {
+    return false;
+  }
+}
+
+function exportModel() {
+  if (!model) init();
+  return JSON.parse(JSON.stringify(model));
+}
+
+function playableTiles(hand, train) {
+  if (!Array.isArray(hand)) return [];
+  if (!train || train.length === 0) return hand.slice();
+  const left = train[0].a;
+  const right = train[train.length - 1].b;
+  return hand.filter(t => t.a === left || t.b === left || t.a === right || t.b === right);
+}
+
+function resultingEnds(tile, train, side) {
+  if (!train || train.length === 0) return [tile.a, tile.b];
+  const left = train[0].a;
+  const right = train[train.length - 1].b;
+  if (side === 'left') return [tile.a === left ? tile.b : tile.a, right];
+  return [left, tile.a === right ? tile.b : tile.a];
+}
+
+function countMatches(hand, ends) {
+  return hand.reduce((count, tile) => count + (ends.includes(tile.a) || ends.includes(tile.b) ? 1 : 0), 0);
+}
+
+function evaluateMove(tile, train, aiHand, mode) {
+  const remaining = aiHand.filter(t => t.id !== tile.id);
+  const sides = [];
+  if (!train || train.length === 0) sides.push('right');
+  else {
+    const left = train[0].a;
+    const right = train[train.length - 1].b;
+    if (tile.a === left || tile.b === left) sides.push('left');
+    if (tile.a === right || tile.b === right) sides.push('right');
+  }
+  let best = null;
+  for (const side of sides) {
+    const ends = resultingEnds(tile, train, side);
+    const ownControl = countMatches(remaining, ends);
+    const uniqueEnds = new Set(ends).size;
+    let score = (tile.a + tile.b) * 2;
+    score += tile.a === tile.b ? 14 : 0;
+    score += ownControl * 7;
+    score += uniqueEnds === 2 ? 3 : 0;
+    if (remaining.length === 0) score += 100;
+    if (mode === 'learned' && model) {
+      score += (model.tileWeights[tile.id] || 1.0) * 4;
+      score += ends.reduce((sum, end) => sum + ((model.endPreference[end] || 1.0) - 1), 0) * 2;
+    }
+    if (!best || score > best.score) best = { tile, side, score };
+  }
+  return best;
+}
+
+function chooseSide(tile, train, playerHand = []) {
+  const move = evaluateMove(tile, train, [tile], 'hard');
+  return move ? move.side : 'right';
+}
+
+function heuristicScore(tile) {
+  let s = tile.a + tile.b;
+  if (tile.a === tile.b) s += 50;
+  return s;
+}
+
+function chooseMove(state, mode = 'hard') {
+  if (!model) init();
+  if (!state || !state.hands || !Array.isArray(state.hands.ai)) return null;
+  const aiHand = state.hands.ai;
+  const train = state.train || [];
+  const playable = playableTiles(aiHand, train);
+  if (!playable.length) return null;
+  if (mode === 'easy') {
+    const idx = Math.floor(Math.random() * playable.length);
+    const tile = playable[idx];
+    const side = chooseSide(tile, train, state.hands.player || []);
+    return { tile, side };
+  }
+  const evaluated = playable
+    .map(tile => evaluateMove(tile, train, aiHand, mode))
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score);
+  if (!evaluated.length) return null;
+  if (mode === 'hard') return { tile: evaluated[0].tile, side: evaluated[0].side };
+  const close = evaluated.filter(move => evaluated[0].score - move.score < 5);
+  const chosen = close[Math.floor(Math.random() * close.length)];
+  return { tile: chosen.tile, side: chosen.side };
+}
+
+function learnFromRound(summary) {
+  if (!model) init();
+  if (!summary || !Array.isArray(summary.moves)) return;
+  model.meta.roundsSeen = (model.meta.roundsSeen || 0) + 1;
+  model.meta.gamesPlayed = (model.meta.gamesPlayed || 0);
+  let reward = 0;
+  if (summary.winner === 'ai') reward = 1;
+  else if (summary.winner === 'player') reward = -1;
+  const lrPositive = 0.12;
+  const lrNegative = 0.06;
+  const lrNeutral = 0.02;
+  const aiMoves = summary.moves.filter(m => m.who === 'ai');
+  for (const mv of aiMoves) {
+    const id = mv.tileId;
+    if (!model.tileWeights[id]) model.tileWeights[id] = 1.0;
+    if (reward > 0) {
+      model.tileWeights[id] += lrPositive * Math.abs(reward) * (1 + Math.random() * 0.06);
+    } else if (reward < 0) {
+      model.tileWeights[id] = Math.max(0.1, model.tileWeights[id] - lrNegative * Math.abs(reward) * (1 + Math.random() * 0.04));
+    } else {
+      model.tileWeights[id] += (Math.random() - 0.5) * lrNeutral;
+      model.tileWeights[id] = Math.max(0.1, model.tileWeights[id]);
+    }
+  }
+  if (summary.finalState && summary.finalState.train && summary.finalState.train.length) {
+    const train = summary.finalState.train;
+    const leftEnd = train[0].a;
+    const rightEnd = train[train.length - 1].b;
+    const delta = reward > 0 ? 0.08 : (reward < 0 ? -0.04 : 0.01 * (Math.random() - 0.5));
+    model.endPreference[leftEnd] = Math.max(0.1, (model.endPreference[leftEnd] || 1.0) + delta);
+    model.endPreference[rightEnd] = Math.max(0.1, (model.endPreference[rightEnd] || 1.0) + delta);
+  }
+
+  if (reward < 0 && aiMoves.length) {
+    const critical = aiMoves.slice(-3);
+    for (const mv of critical) {
+      const id = mv.tileId;
+      model.tileWeights[id] = Math.max(0.1, model.tileWeights[id] - lrNegative * 2);
+    }
+  }
+
+  for (const k in model.tileWeights) {
+    model.tileWeights[k] = Math.max(0.1, Math.min(10, model.tileWeights[k]));
+  }
+  for (let i = 0; i < model.endPreference.length; i++) {
+    model.endPreference[i] = Math.max(0.1, Math.min(10, model.endPreference[i]));
+  }
+
+  pushExperience({
+    state: summary.finalState || null,
+    moves: summary.moves.slice(),
+    reward,
+    timestamp: Date.now()
+  });
+
+  model.meta.lastUpdated = Date.now();
+  saveModel();
+}
+
+function pushExperience(exp) {
+  replayBuffer.push(exp);
+  if (replayBuffer.length > 2000) replayBuffer.shift();
+}
+
+function replayTrain(batchSize = 32) {
+  if (!model) init();
+  const n = Math.min(batchSize, replayBuffer.length);
+  if (n === 0) return;
+  for (let i = 0; i < n; i++) {
+    const e = replayBuffer[Math.floor(Math.random() * replayBuffer.length)];
+    if (!e || !e.moves) continue;
+    const aiMoves = e.moves.filter(m => m.who === 'ai');
+    for (const mv of aiMoves) {
+      const id = mv.tileId;
+      if (!model.tileWeights[id]) model.tileWeights[id] = 1.0;
+      model.tileWeights[id] += (e.reward * 0.02) * (1 + Math.random() * 0.02);
+      model.tileWeights[id] = Math.max(0.1, Math.min(10, model.tileWeights[id]));
+    }
+  }
+  saveModel();
+}
+
+try {
+  if (!model) init(DEFAULT_MODEL_NAME);
+} catch (e) {
+  model = defaultModel();
+                     }
+
+const WardatiAI = { init, getModelSnapshot, resetModel, importModel, exportModel, playableTiles, chooseSide, chooseMove, learnFromRound, replayTrain };
+
+
+// js/ui.js
+class UI {
+  constructor() {
+    this.root = document.getElementById('app');
+    this.trainWrap = document.getElementById('train-wrap');
+    this.playerHandEl = document.getElementById('player-hand');
+    this.boneyardCountEl = document.getElementById('boneyard-count');
+    this.playerScoreEl = document.getElementById('player-score');
+    this.aiScoreEl = document.getElementById('ai-score');
+    this.roundNumberEl = document.getElementById('round-number');
+    this.statusEl = document.getElementById('status');
+    this.liveAnnouncer = document.getElementById('live-announcer');
+    this.boneStack = document.getElementById('bone-stack');
+    this.drawBtn = document.getElementById('draw-btn');
+    this.endTurnBtn = document.getElementById('end-turn-btn');
+    this.hintLeft = document.getElementById('hint-left');
+    this.hintRight = document.getElementById('hint-right');
+    this.sideChoiceEl = null;
+    this.aiBacksEl = document.getElementById('ai-hand-backs');
+    this.aiCountEl = document.getElementById('ai-count');
+    this.endLeftEl = document.getElementById('end-left');
+    this.endRightEl = document.getElementById('end-right');
+    this.playerProgressEl = document.getElementById('player-progress');
+    this.aiProgressEl = document.getElementById('ai-progress');
+    this.soundBtn = document.getElementById('sound-btn');
+    this.soundOn = true;
+    this.lastTrainLength = 0;
+    this.onHint = null;
+    this.onToggleSound = null;
+
+    this.onTileClick = null;
+    this.onDraw = null;
+    this.onEndTurn = null;
+    this.onResetMatch = null;
+    this.onAIModeChange = null;
+
+    this._bindControls();
+  }
+
+  _bindControls() {
+    const drawBtn = document.getElementById('draw-btn');
+    const endBtn = document.getElementById('end-turn-btn');
+    const resetMatch = document.getElementById('reset-match');
+    const aiMode = document.getElementById('ai-mode');
+    const boneStack = this.boneStack;
+
+    if (drawBtn) drawBtn.addEventListener('click', () => this.onDraw && this.onDraw());
+    if (endBtn) endBtn.addEventListener('click', () => this.onEndTurn && this.onEndTurn());
+    if (resetMatch) resetMatch.addEventListener('click', () => this.onResetMatch && this.onResetMatch());
+    if (aiMode) aiMode.addEventListener('change', (e) => this.onAIModeChange && this.onAIModeChange(e.target.value));
+    if (boneStack) boneStack.addEventListener('click', () => this.onDraw && this.onDraw());
+    const hintBtn = document.getElementById('hint-btn');
+    if (hintBtn) hintBtn.addEventListener('click', () => this.onHint && this.onHint());
+    if (this.soundBtn) this.soundBtn.addEventListener('click', () => this.onToggleSound && this.onToggleSound());
+  }
+
+  setAIMode(mode) {
+    const sel = document.getElementById('ai-mode');
+    if (sel) sel.value = mode;
+    const selLanding = document.getElementById('ai-mode-landing');
+    if (selLanding) selLanding.value = mode;
+  }
+
+  updateScoreboard(scores = { player: 0, ai: 0 }, round = 1) {
+    if (this.playerScoreEl) this.playerScoreEl.textContent = String(scores.player || 0);
+    if (this.aiScoreEl) this.aiScoreEl.textContent = String(scores.ai || 0);
+    if (this.roundNumberEl) this.roundNumberEl.textContent = String(round || 1);
+    if (this.playerProgressEl) this.playerProgressEl.style.width = `${Math.min(100, ((scores.player || 0) / 101) * 100)}%`;
+    if (this.aiProgressEl) this.aiProgressEl.style.width = `${Math.min(100, ((scores.ai || 0) / 101) * 100)}%`;
+  }
+
+  renderOpponent(count = 0) {
+    if (this.aiBacksEl) {
+      this.aiBacksEl.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const back = document.createElement('span');
+        back.className = 'ai-back';
+        this.aiBacksEl.appendChild(back);
+      }
+    }
+    if (this.aiCountEl) this.aiCountEl.textContent = `${count} قطعة`;
+  }
+
+  highlightHint(tileId) {
+    if (!this.playerHandEl) return;
+    this.playerHandEl.querySelectorAll('.tile').forEach(el => {
+      el.classList.toggle('hint', el.getAttribute('data-id') === tileId);
+    });
+  }
+
+  toggleSound() {
+    this.soundOn = !this.soundOn;
+    if (this.soundBtn) this.soundBtn.textContent = this.soundOn ? 'الصوت: يعمل' : 'الصوت: صامت';
+    return this.soundOn;
+  }
+
+  _playClick() {
+    if (!this.soundOn) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = this._audioCtx || (this._audioCtx = new AudioCtx());
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = 660;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.1);
+    } catch (e) {}
+  }
+
+  updateBoneyardCount(count = 0) {
+    if (this.boneyardCountEl) this.boneyardCountEl.textContent = String(count);
+  }
+
+  updateStatus(text = '') {
+    if (this.statusEl) this.statusEl.textContent = text;
+  }
+
+  announce(text = '') {
+    if (this.liveAnnouncer) {
+      this.liveAnnouncer.textContent = text;
+      // briefly clear to allow repeated announcements
+      setTimeout(() => { this.liveAnnouncer.textContent = ''; }, 1200);
+    }
+  }
+
+  showTooltip(text) {
+    // simple ephemeral tooltip using status area
+    const prev = this.statusEl && this.statusEl.textContent;
+    this.updateStatus(text);
+    setTimeout(() => { this.updateStatus(prev || ''); }, 2500);
+  }
+
+  renderAll(state, playableIds = []) {
+    this.renderTrain(state.train || []);
+    this.renderHand(state.hands ? state.hands.player : [], playableIds);
+    this.updateBoneyardCount(state.boneyard ? state.boneyard.length : (state.boneyardCount || 0));
+    this.updateScoreboard(state.scores || { player: 0, ai: 0 }, state.round || 1);
+    this.renderOpponent(state.hands && state.hands.ai ? state.hands.ai.length : 0);
+  }
+
+  renderTrain(train = []) {
+    if (!this.trainWrap) return;
+    this.trainWrap.innerHTML = '';
+    for (let i = 0; i < train.length; i++) {
+      const t = train[i];
+      const el = this._createTileElement(t, false);
+      el.classList.add('placed');
+      this.trainWrap.appendChild(el);
+    }
+    if (this.endLeftEl) this.endLeftEl.textContent = train.length ? String(train[0].a) : '—';
+    if (this.endRightEl) this.endRightEl.textContent = train.length ? String(train[train.length - 1].b) : '—';
+    if (train.length > this.lastTrainLength) this._playClick();
+    this.lastTrainLength = train.length;
+    // scroll to end
+    this.scrollTrainToEnd('right');
+  }
+
+  renderHand(hand = [], playableIds = []) {
+    if (!this.playerHandEl) return;
+    this.playerHandEl.innerHTML = '';
+    const playable = new Set(playableIds);
+    for (const tile of hand) {
+      const el = this._createTileElement(tile, true);
+      const isPlayable = playable.has(tile.id);
+      el.classList.toggle('playable', isPlayable);
+      el.classList.toggle('not-playable', !isPlayable);
+      el.setAttribute('aria-disabled', isPlayable ? 'false' : 'true');
+      el.title = isPlayable ? 'قطعة قابلة للعب' : 'لا تطابق طرفي السلسلة الآن';
+      el.tabIndex = isPlayable ? 0 : -1;
+      el.addEventListener('click', () => this.onTileClick && this.onTileClick(tile));
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.onTileClick && this.onTileClick(tile);
+        }
+      });
+      this.playerHandEl.appendChild(el);
+    }
+  }
+
+  updateControls({ canDraw = false, canPass = false, isPlayerTurn = false, playableCount = 0 } = {}) {
+    if (this.drawBtn) {
+      this.drawBtn.disabled = !canDraw;
+      this.drawBtn.textContent = canDraw ? 'سحب' : 'السحب غير متاح';
+    }
+    if (this.endTurnBtn) {
+      this.endTurnBtn.disabled = !canPass;
+      this.endTurnBtn.textContent = canPass ? 'تمرير الدور' : (playableCount > 0 ? 'العب قطعة أولاً' : 'إنهاء الدور');
+    }
+    if (this.boneStack) {
+      this.boneStack.setAttribute('aria-disabled', canDraw ? 'false' : 'true');
+      this.boneStack.classList.toggle('disabled', !canDraw);
+    }
+    if (!isPlayerTurn) this.hideSideChoice();
+  }
+
+  showSideChoice(tile, sides, onChoose) {
+    this.hideSideChoice();
+    const board = document.querySelector('.board');
+    if (!board) return;
+    if (this.hintLeft) this.hintLeft.classList.toggle('show', sides.includes('left'));
+    if (this.hintRight) this.hintRight.classList.toggle('show', sides.includes('right'));
+    const box = document.createElement('div');
+    box.className = 'side-choice';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'اختر طرف اللعب');
+    const label = document.createElement('span');
+    label.textContent = `العب ${tile.id} على أي طرف؟`;
+    box.appendChild(label);
+    for (const side of sides) {
+      const btn = document.createElement('button');
+      btn.className = 'btn primary';
+      btn.textContent = side === 'left' ? 'يسار' : 'يمين';
+      btn.addEventListener('click', () => {
+        this.hideSideChoice();
+        onChoose && onChoose(side);
+      });
+      box.appendChild(btn);
+    }
+    const cancel = document.createElement('button');
+    cancel.className = 'btn';
+    cancel.textContent = 'إلغاء';
+    cancel.addEventListener('click', () => this.hideSideChoice());
+    box.appendChild(cancel);
+    board.appendChild(box);
+    this.sideChoiceEl = box;
+  }
+
+  hideSideChoice() {
+    if (this.sideChoiceEl) this.sideChoiceEl.remove();
+    this.sideChoiceEl = null;
+    this.aiBacksEl = document.getElementById('ai-hand-backs');
+    this.aiCountEl = document.getElementById('ai-count');
+    this.endLeftEl = document.getElementById('end-left');
+    this.endRightEl = document.getElementById('end-right');
+    this.playerProgressEl = document.getElementById('player-progress');
+    this.aiProgressEl = document.getElementById('ai-progress');
+    this.soundBtn = document.getElementById('sound-btn');
+    this.soundOn = true;
+    this.lastTrainLength = 0;
+    this.onHint = null;
+    this.onToggleSound = null;
+    if (this.hintLeft) this.hintLeft.classList.remove('show');
+    if (this.hintRight) this.hintRight.classList.remove('show');
+  }
+
+  _createTileElement(tile, interactive = false) {
+    const wrapper = document.createElement('div');
+    wrapper.className = tile.a === tile.b ? 'tile double' : 'tile';
+    wrapper.setAttribute('data-id', tile.id || `${tile.a}-${tile.b}`);
+    wrapper.setAttribute('role', interactive ? 'button' : 'img');
+    wrapper.setAttribute('aria-label', `قطعة ${tile.a} و ${tile.b}`);
+
+    const left = document.createElement('div');
+    left.className = 'half';
+    const divider = document.createElement('div');
+    divider.className = 'divider';
+    const right = document.createElement('div');
+    right.className = 'half';
+
+    // render pips for left half and right half
+    this._renderPips(left, tile.a);
+    this._renderPips(right, tile.b);
+
+    wrapper.appendChild(left);
+    wrapper.appendChild(divider);
+    wrapper.appendChild(right);
+
+    return wrapper;
+  }
+
+  _renderPips(container, value) {
+    container.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'pip-grid';
+    const show = new Set(this._pipIndicesForValue(value));
+    for (let i = 0; i < 9; i++) {
+      const dot = document.createElement('div');
+      dot.className = `pip pip-v${value}` + (show.has(i) ? ' on' : '');
+      grid.appendChild(dot);
+    }
+    container.appendChild(grid);
+  }
+
+  _pipIndicesForValue(v) {
+    // 3x3 layout: 0 1 2 / 3 4 5 / 6 7 8
+    switch (v) {
+      case 0: return [];
+      case 1: return [4];
+      case 2: return [0, 8];
+      case 3: return [0, 4, 8];
+      case 4: return [0, 2, 6, 8];
+      case 5: return [0, 2, 4, 6, 8];
+      case 6: return [0, 2, 3, 5, 6, 8];
+      default: return [];
+    }
+  }
+
+  scrollTrainToEnd(side = 'right') {
+    if (!this.trainWrap) return;
+    if (side === 'right') {
+      this.trainWrap.scrollLeft = this.trainWrap.scrollWidth;
+    } else {
+      this.trainWrap.scrollLeft = 0;
+    }
+  }
+
+  showRoundModal(winner, points, reason, scores) {
+    const modalRoot = document.getElementById('modal-root');
+    if (!modalRoot) return;
+    modalRoot.innerHTML = '';
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+
+    const title = document.createElement('h2');
+    title.textContent = winner ? (winner === 'player' ? 'فاز اللاعب' : 'فازت وردتي') : 'تعادل';
+    const body = document.createElement('p');
+    body.textContent = winner ? `النقاط: ${points}` : 'الجولة انتهت بالتعادل';
+    const scoreSummary = document.createElement('div');
+    scoreSummary.className = 'muted';
+    scoreSummary.textContent = `النتيجة الآن — لاعب: ${scores.player} — وردتي: ${scores.ai}`;
+
+    const actions = document.createElement('div');
+    actions.style.marginTop = '12px';
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'btn primary';
+    nextBtn.textContent = 'الجولة التالية';
+    nextBtn.addEventListener('click', () => {
+      modalRoot.innerHTML = '';
+      modalRoot.setAttribute('aria-hidden', 'true');
+      document.dispatchEvent(new Event('nextRound'));
+    });
+
+    const matchBtn = document.createElement('button');
+    matchBtn.className = 'btn';
+    matchBtn.textContent = 'إعادة المباراة';
+    matchBtn.addEventListener('click', () => {
+      modalRoot.innerHTML = '';
+      modalRoot.setAttribute('aria-hidden', 'true');
+      document.dispatchEvent(new Event('playAgain'));
+    });
+
+    actions.appendChild(nextBtn);
+    actions.appendChild(matchBtn);
+
+    modal.appendChild(title);
+    modal.appendChild(body);
+    modal.appendChild(scoreSummary);
+    modal.appendChild(actions);
+    backdrop.appendChild(modal);
+    modalRoot.appendChild(backdrop);
+    modalRoot.setAttribute('aria-hidden', 'false');
+  }
+
+  showMatchVictory(champion, scores) {
+    const modalRoot = document.getElementById('modal-root');
+    if (!modalRoot) return;
+    modalRoot.innerHTML = '';
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+
+    const title = document.createElement('h2');
+    title.textContent = champion === 'player' ? 'مبروك — فزت بالمباراة' : 'وردتي فازت بالمباراة';
+    const body = document.createElement('p');
+    body.textContent = `النتيجة النهائية — لاعب: ${scores.player} — وردتي: ${scores.ai}`;
+
+    const actions = document.createElement('div');
+    actions.style.marginTop = '12px';
+    const playAgain = document.createElement('button');
+    playAgain.className = 'btn primary';
+    playAgain.textContent = 'العب مرة أخرى';
+    playAgain.addEventListener('click', () => {
+      modalRoot.innerHTML = '';
+      modalRoot.setAttribute('aria-hidden', 'true');
+      document.dispatchEvent(new Event('playAgain'));
+    });
+
+    actions.appendChild(playAgain);
+
+    modal.appendChild(title);
+    modal.appendChild(body);
+    modal.appendChild(actions);
+    backdrop.appendChild(modal);
+    modalRoot.appendChild(backdrop);
+    modalRoot.setAttribute('aria-hidden', 'false');
+
+    // confetti (simple)
+    this._fireConfetti();
+  }
+
+  _fireConfetti() {
+    const canvas = document.getElementById('confetti');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.style.display = 'block';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const particles = [];
+    for (let i = 0; i < 80; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -Math.random() * 200,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 2 + Math.random() * 4,
+        size: 6 + Math.random() * 8,
+        color: ['#ffd166','#00a6c7','#ff6b6b','#8ce99a'][Math.floor(Math.random()*4)],
+        rot: Math.random() * Math.PI * 2
+      });
+    }
+    let t = 0;
+    const loop = () => {
+      t++;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += 0.1;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+        ctx.restore();
+      }
+      if (t < 120) requestAnimationFrame(loop);
+      else {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        canvas.style.display = 'none';
+      }
+    };
+    loop();
+  }
+  }
+
+
+// js/engine.js
+
+class GameEngine {
+  constructor(ui, opts = {}) {
+    if (!ui) throw new Error('GameEngine requires a UI bridge instance');
+    this.ui = ui;
+    this.TARGET_SCORE = Number(opts.targetScore) || 101;
+
+    this.state = {
+      deck: [],
+      boneyard: [],
+      hands: { player: [], ai: [] },
+      train: [],
+      scores: { player: 0, ai: 0 },
+      round: 1,
+      starter: null,
+      highestDouble: null,
+      roundFirstMove: true,
+      animLock: false,
+      aiMode: 'learned',
+      aiModel: null
+    };
+
+    this.sm = { phase: 'setup', turn: null };
+    this.currentRoundMoves = [];
+    this.motion = { snapMs: 360 };
+    WardatiAI.init('wardati_v1');
+  }
+
+  buildDeck() {
+    const deck = [];
+    for (let a = 0; a <= 6; a++) {
+      for (let b = a; b <= 6; b++) deck.push(new Tile(a, b));
+    }
+    return deck;
+  }
+
+  shuffleDeck() {
+    this.state.deck = shuffle(this.state.deck);
+  }
+
+  dealHands() {
+    this.state.hands.player = [];
+    this.state.hands.ai = [];
+    for (let i = 0; i < 7; i++) {
+      this.state.hands.player.push(this.state.boneyard.pop());
+      this.state.hands.ai.push(this.state.boneyard.pop());
+    }
+  }
+
+  startMatch() {
+    this.state.scores = { player: 0, ai: 0 };
+    this.state.round = 1;
+    this.ui.updateScoreboard(this.state.scores, this.state.round);
+    this.startRound(true);
+  }
+
+  startRound(isInitial = false, prevWinner = null) {
+    this.state.deck = this.buildDeck();
+    this.shuffleDeck();
+    this.state.boneyard = [...this.state.deck];
+    this.state.train = [];
+    this.dealHands();
+
+    this.state.highestDouble = this.findHighestDouble();
+    if (isInitial) this.state.starter = this.determineStarter();
+    else this.state.starter = prevWinner || this.state.starter || 'player';
+
+    this.state.roundFirstMove = true;
+    this.state.animLock = false;
+    this.currentRoundMoves = [];
+
+    this.ui.renderAll(this.state);
+    this.ui.updateBoneyardCount(this.state.boneyard.length);
+    this.ui.updateScoreboard(this.state.scores, this.state.round);
+
+    this.sm.phase = 'playing';
+    this.sm.turn = this.state.starter;
+    this.syncUI();
+    this.ui.updateStatus(this.sm.turn === 'player' ? 'دورك' : 'دور وردتي');
+
+    if (this.sm.turn === 'ai') {
+      this.ui.announce('وردتي تبدأ الجولة');
+      this.scheduleAI(700);
+    } else if (this.state.highestDouble && this.state.highestDouble.owner === 'player') {
+      this.ui.showTooltip(`يجب أن تبدأ بأعلى دبل لديك: ${this.state.highestDouble.tile.id}`);
+    }
+  }
+
+  findHighestDouble() {
+    const all = [
+      ...this.state.hands.player.map(t => ({ tile: t, owner: 'player' })),
+      ...this.state.hands.ai.map(t => ({ tile: t, owner: 'ai' }))
+    ];
+    const doubles = all.filter(x => x.tile.isDouble());
+    if (!doubles.length) return null;
+    doubles.sort((x, y) => y.tile.a - x.tile.a);
+    return doubles[0];
+  }
+
+  determineStarter() {
+    const all = [
+      ...this.state.hands.player.map(t => ({ tile: t, owner: 'player' })),
+      ...this.state.hands.ai.map(t => ({ tile: t, owner: 'ai' }))
+    ];
+    const doubles = all.filter(x => x.tile.isDouble());
+    if (doubles.length) {
+      doubles.sort((x, y) => y.tile.a - x.tile.a);
+      return doubles[0].owner;
+    }
+    all.sort((x, y) => (y.tile.sum() - x.tile.sum()));
+    return all[0].owner;
+  }
+
+  getValidSides(tile, who) {
+    if (!tile || !who) return [];
+    if (this.state.train.length === 0 && this.state.roundFirstMove && this.state.highestDouble) {
+      if (this.state.highestDouble.owner === who && tile.id === this.state.highestDouble.tile.id) return ['right'];
+      return [];
+    }
+    if (this.state.train.length === 0) return ['right'];
+    const left = this.state.train[0].a;
+    const right = this.state.train[this.state.train.length - 1].b;
+    const sides = [];
+    if (tile.a === left || tile.b === left) sides.push('left');
+    if (tile.a === right || tile.b === right) sides.push('right');
+    return sides;
+  }
+
+  isTilePlayable(tile, who) {
+    return this.getValidSides(tile, who).length > 0;
+  }
+
+  getPlayableTiles(hand, who) {
+    if (!Array.isArray(hand)) return [];
+    return hand.filter(t => this.isTilePlayable(t, who));
+  }
+
+  getTurnOptions(who) {
+    const hand = who === 'player' ? this.state.hands.player : this.state.hands.ai;
+    const playableTiles = this.getPlayableTiles(hand, who);
+    const isTurn = this.sm.phase === 'playing' && this.sm.turn === who;
+    return {
+      playableTiles,
+      playableCount: playableTiles.length,
+      canDraw: isTurn && playableTiles.length === 0 && this.state.boneyard.length > 0,
+      canPass: isTurn && playableTiles.length === 0 && this.state.boneyard.length === 0,
+      isTurn
+    };
+  }
+
+  syncUI() {
+    const options = this.getTurnOptions('player');
+    const playableIds = options.isTurn ? options.playableTiles.map(t => t.id) : [];
+    this.ui.renderTrain(this.state.train);
+    this.ui.renderHand(this.state.hands.player, playableIds);
+    if (this.ui.renderOpponent) this.ui.renderOpponent(this.state.hands.ai.length);
+    this.ui.updateBoneyardCount(this.state.boneyard.length);
+    this.ui.updateScoreboard(this.state.scores, this.state.round);
+    if (this.ui.updateControls) {
+      this.ui.updateControls({
+        canDraw: options.canDraw,
+        canPass: options.canPass,
+        isPlayerTurn: options.isTurn,
+        playableCount: options.playableCount
+      });
+    }
+  }
+
+  async placeTile(tile, who, side = 'right') {
+    if (this.state.animLock) return false;
+    if (!tile || !who) return false;
+
+    const hand = who === 'player' ? this.state.hands.player : this.state.hands.ai;
+    const idx = hand.findIndex(t => t.id === tile.id);
+    if (idx === -1) return false;
+    const actualTile = hand[idx];
+    const validSides = this.getValidSides(actualTile, who);
+    if (!validSides.length) return false;
+    const chosenSide = validSides.includes(side) ? side : (validSides.length === 1 ? validSides[0] : null);
+    if (!chosenSide) return false;
+    side = chosenSide;
+
+    this.state.animLock = true;
+
+    try {
+      hand.splice(idx, 1);
+      const placed = actualTile.clone();
+
+      if (this.state.train.length === 0) {
+        this.state.train.push(placed);
+      } else if (side === 'left') {
+        const leftEnd = this.state.train[0].a;
+        if (placed.a === leftEnd && placed.b !== leftEnd) [placed.a, placed.b] = [placed.b, placed.a];
+        if (placed.b !== leftEnd) throw new Error('Tile does not match the left end');
+        this.state.train.unshift(placed);
+      } else {
+        const rightEnd = this.state.train[this.state.train.length - 1].b;
+        if (placed.b === rightEnd && placed.a !== rightEnd) [placed.a, placed.b] = [placed.b, placed.a];
+        if (placed.a !== rightEnd) throw new Error('Tile does not match the right end');
+        this.state.train.push(placed);
+      }
+
+      this.currentRoundMoves.push({ who, tileId: tile.id, side });
+
+      if (this.state.roundFirstMove) this.state.roundFirstMove = false;
+
+      this.syncUI();
+      this.ui.announce(`${who === 'player' ? 'اللاعب' : 'وردتي'} لعب ${tile.id}`);
+
+      await sleep(this.motion.snapMs + 40);
+      this.ui.scrollTrainToEnd(side);
+    } catch (err) {
+      console.error('placeTile error', err);
+    } finally {
+      this.state.animLock = false;
+    }
+
+    const roundOver = this.checkRoundEnd();
+    if (!roundOver) {
+      this.sm.turn = this.sm.turn === 'player' ? 'ai' : 'player';
+      this.syncUI();
+      this.ui.updateStatus(this.sm.turn === 'player' ? 'دورك' : 'دور وردتي');
+      if (this.sm.turn === 'ai') this.scheduleAI(450);
+    }
+    return true;
+  }
+
+  getHintTile() {
+    const playable = this.getPlayableTiles(this.state.hands.player, 'player');
+    if (!playable.length) return null;
+    let best = null;
+    let bestScore = -Infinity;
+    for (const tile of playable) {
+      for (const side of this.getValidSides(tile, 'player')) {
+        let ends;
+        if (!this.state.train.length) ends = [tile.a, tile.b];
+        else if (side === 'left') ends = [tile.a === this.state.train[0].a ? tile.b : tile.a, this.state.train[this.state.train.length - 1].b];
+        else ends = [this.state.train[0].a, tile.a === this.state.train[this.state.train.length - 1].b ? tile.b : tile.a];
+        const remaining = this.state.hands.player.filter(t => t.id !== tile.id);
+        const control = remaining.filter(t => ends.includes(t.a) || ends.includes(t.b)).length;
+        const score = tile.sum() * 2 + (tile.isDouble() ? 14 : 0) + control * 5;
+        if (score > bestScore) { bestScore = score; best = tile; }
+      }
+    }
+    return best;
+  }
+
+  draw(who) {
+    if (!this.state.boneyard.length) return null;
+    const tile = this.state.boneyard.pop();
+    if (who === 'player') this.state.hands.player.push(tile);
+    else this.state.hands.ai.push(tile);
+    this.syncUI();
+    this.ui.announce(`${who === 'player' ? 'اللاعب' : 'وردتي'} سحب قطعة`);
+    this.checkRoundEnd();
+    return tile;
+  }
+
+  checkRoundEnd() {
+    if (this.state.hands.player.length === 0 || this.state.hands.ai.length === 0) {
+      const winner = this.state.hands.player.length === 0 ? 'player' : 'ai';
+      const loser = winner === 'player' ? 'ai' : 'player';
+      const points = this.sumPips(this.state.hands[loser]);
+      this.state.scores[winner] += points;
+      this.ui.updateScoreboard(this.state.scores, this.state.round);
+      this.sm.phase = 'roundEnd';
+      this.onRoundEnd(winner, points, 'domino');
+      return true;
+    }
+
+    const playerPlayable = this.getPlayableTiles(this.state.hands.player, 'player').length > 0;
+    const aiPlayable = this.getPlayableTiles(this.state.hands.ai, 'ai').length > 0;
+    if (!playerPlayable && !aiPlayable && this.state.boneyard.length === 0) {
+      const playerPips = this.sumPips(this.state.hands.player);
+      const aiPips = this.sumPips(this.state.hands.ai);
+      let winner = null, points = 0;
+      if (playerPips < aiPips) { winner = 'player'; points = aiPips - playerPips; }
+      else if (aiPips < playerPips) { winner = 'ai'; points = playerPips - aiPips; }
+
+      if (winner) {
+        this.state.scores[winner] += points;
+        this.ui.updateScoreboard(this.state.scores, this.state.round);
+        this.sm.phase = 'roundEnd';
+        this.onRoundEnd(winner, points, 'blocked');
+      } else {
+        this.sm.phase = 'roundEnd';
+        this.onRoundEnd(null, 0, 'blocked-tie');
+      }
+      return true;
+    }
+    return false;
+  }
+
+  sumPips(hand) {
+    if (!Array.isArray(hand)) return 0;
+    return hand.reduce((s, t) => s + t.a + t.b, 0);
+  }
+
+  onRoundEnd(winner, points, reason) {
+    const summary = {
+      winner,
+      reason,
+      moves: this.currentRoundMoves.slice(),
+      finalState: this._snapshotStateForLearning()
+    };
+
+    try {
+      WardatiAI.learnFromRound(summary);
+    } catch (e) {
+      console.warn('WardatiAI.learnFromRound failed', e);
+    }
+
+    try {
+      const snapshot = WardatiAI.getModelSnapshot();
+      this.state.aiModel = snapshot;
+      try { localStorage.setItem('dominoes_ai_embedded', JSON.stringify(snapshot)); } catch (e) {}
+    } catch (e) {}
+
+    this.ui.showRoundModal(winner, points, reason, this.state.scores);
+
+    if (this.state.scores.player >= this.TARGET_SCORE || this.state.scores.ai >= this.TARGET_SCORE) {
+      const champ = this.state.scores.player >= this.TARGET_SCORE ? 'player' : 'ai';
+      this.onMatchEnd(champ);
+    }
+  }
+
+  onMatchEnd(champion) {
+    this.sm.phase = 'matchEnd';
+    this.ui.showMatchVictory(champion, this.state.scores);
+  }
+
+  _snapshotStateForLearning() {
+    return {
+      train: this.state.train.map(t => ({ a: t.a, b: t.b, id: t.id })),
+      hands: {
+        player: this.state.hands.player.map(t => ({ a: t.a, b: t.b, id: t.id })),
+        ai: this.state.hands.ai.map(t => ({ a: t.a, b: t.b, id: t.id }))
+      },
+      boneyardCount: this.state.boneyard.length,
+      scores: { ...this.state.scores },
+      round: this.state.round
+    };
+  }
+
+  scheduleAI(delay = 500) {
+    if (this.state.animLock) return;
+    setTimeout(async () => {
+      if (this.sm.phase !== 'playing' || this.sm.turn !== 'ai') return;
+
+      if (this.state.train.length === 0 && this.state.roundFirstMove && this.state.highestDouble && this.state.highestDouble.owner === 'ai') {
+        const tile = this.state.highestDouble.tile;
+        await this.placeTile(tile, 'ai', 'right');
+        return;
+      }
+
+      const snapshot = {
+        hands: {
+          ai: this.state.hands.ai.map(t => ({ a: t.a, b: t.b, id: t.id })),
+          player: this.state.hands.player.map(t => ({ a: t.a, b: t.b, id: t.id }))
+        },
+        train: this.state.train.map(t => ({ a: t.a, b: t.b, id: t.id })),
+        boneyardCount: this.state.boneyard.length,
+        scores: { ...this.state.scores },
+        round: this.state.round
+      };
+
+      let move = null;
+      try {
+        const choosePromise = Promise.resolve(WardatiAI.chooseMove(snapshot, this.state.aiMode || 'learned'));
+        const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('AI timeout')), 1200));
+        move = await Promise.race([choosePromise, timeout]);
+      } catch (e) {
+        console.warn('AI chooseMove failed or timed out, falling back to heuristic', e);
+        move = null;
+      }
+
+      if (!move) {
+        const playable = this.getPlayableTiles(this.state.hands.ai, 'ai');
+        if (!playable.length) {
+          if (this.state.boneyard.length > 0) {
+            this.draw('ai');
+            this.scheduleAI(300);
+          } else {
+            this.ui.announce('وردتي تمرر الدور');
+            if (!this.checkRoundEnd()) {
+              this.sm.turn = 'player';
+              this.syncUI();
+              this.ui.updateStatus('دورك');
+            }
+          }
+          return;
+        }
+        playable.sort((x, y) => ((y.a === y.b ? 100 : 0) + y.sum()) - ((x.a === x.b ? 100 : 0) + x.sum()));
+        const chosen = playable[0];
+        const side = WardatiAI.chooseSide ? WardatiAI.chooseSide(chosen, snapshot.train, snapshot.hands.player) : 'right';
+        move = { tile: chosen, side };
+      }
+
+      if (move && move.tile) await this.placeTile(move.tile, 'ai', move.side);
+    }, delay);
+  }
+
+  endPlayerTurn() {
+    if (this.sm.phase !== 'playing' || this.sm.turn !== 'player') return false;
+    const options = this.getTurnOptions('player');
+    if (options.playableCount > 0) {
+      this.ui.announce('لديك قطعة قابلة للعب');
+      return false;
+    }
+    if (this.state.boneyard.length > 0) {
+      this.ui.announce('اسحب من البونيارد أولاً');
+      return false;
+    }
+    if (this.checkRoundEnd()) return true;
+    this.sm.turn = 'ai';
+    this.syncUI();
+    this.ui.updateStatus('دور وردتي');
+    this.scheduleAI(400);
+    return true;
+  }
+
+  resetMatch() {
+    this.sm.phase = 'setup';
+    this.startMatch();
+  }
+
+  setAIMode(mode) {
+    this.state.aiMode = mode === 'easy' ? 'easy' : (mode === 'hard' ? 'hard' : 'learned');
+  }
+      }
+
+
+// js/main.js
+
+const ui = new UI();
+const engine = new GameEngine(ui, { targetScore: 101 });
+
+window.addEventListener('openGame', () => {
+  // ensure UI reflects current AI model and mode
+  ui.setAIMode(engine.state.aiMode);
+  ui.updateScoreboard(engine.state.scores, engine.state.round);
+  ui.updateBoneyardCount(engine.state.boneyard.length);
+  ui.renderAll(engine.state);
+});
+
+// Landing controls
+const landingStart = document.getElementById('start-game');
+const goToGame = document.getElementById('go-to-game');
+const appRoot = document.getElementById('app');
+const landingRoot = document.getElementById('landing');
+
+function showGame() {
+  if (landingRoot) landingRoot.hidden = true;
+  if (appRoot) appRoot.hidden = false;
+  window.dispatchEvent(new Event('openGame'));
+}
+if (landingStart) landingStart.addEventListener('click', showGame);
+if (goToGame) goToGame.addEventListener('click', showGame);
+
+// Wire UI callbacks to engine
+ui.onTileClick = async (tile) => {
+  if (engine.sm.phase !== 'playing' || engine.sm.turn !== 'player') {
+    ui.announce('ليس دورك الآن');
+    return;
+  }
+  const sides = engine.getValidSides(tile, 'player');
+  if (!sides.length) {
+    ui.announce('القطعة غير قابلة للعب');
+    return;
+  }
+  if (sides.length === 1) {
+    await engine.placeTile(tile, 'player', sides[0]);
+    return;
+  }
+  ui.showSideChoice(tile, sides, async (side) => {
+    await engine.placeTile(tile, 'player', side);
+  });
+};
+
+ui.onDraw = () => {
+  if (engine.sm.phase !== 'playing' || engine.sm.turn !== 'player') {
+    ui.announce('لا يمكنك السحب الآن');
+    return;
+  }
+  const options = engine.getTurnOptions('player');
+  if (options.playableCount > 0) {
+    ui.announce('لديك قطعة قابلة للعب');
+    return;
+  }
+  if (engine.state.boneyard.length === 0) {
+    ui.announce('البونيارد فارغ');
+    return;
+  }
+  engine.draw('player');
+};
+
+ui.onEndTurn = () => {
+  engine.endPlayerTurn();
+};
+
+ui.onHint = () => {
+  const tile = engine.getHintTile();
+  if (!tile) { ui.announce('لا توجد قطعة قابلة للعب'); return; }
+  ui.highlightHint(tile.id);
+  ui.announce(`جرّب قطعة ${tile.id}`);
+};
+
+ui.onToggleSound = () => {
+  const on = ui.toggleSound();
+  ui.announce(on ? 'الصوت يعمل' : 'الصوت صامت');
+};
+
+ui.onResetMatch = () => {
+  if (confirm('إعادة المباراة؟ سيتم إعادة النقاط والجولات.')) {
+    engine.resetMatch();
+  }
+};
+
+ui.onAIModeChange = (mode) => {
+  engine.setAIMode(mode);
+  ui.announce(`وضع وردتي: ${mode}`);
+};
+
+// Model controls (export/import/reset/sync)
+const exportBtn = document.getElementById('export-model');
+const importBtn = document.getElementById('import-model');
+const resetModelBtn = document.getElementById('reset-model');
+const syncModelBtn = document.getElementById('sync-model');
+
+if (exportBtn) {
+  exportBtn.addEventListener('click', () => {
+    try {
+      const model = WardatiAI.getModelSnapshot();
+      const blob = new Blob([JSON.stringify(model, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wardati-model.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      ui.announce('تم تصدير النموذج محلياً');
+    } catch (e) {
+      console.warn(e);
+      ui.announce('فشل تصدير النموذج');
+    }
+  });
+}
+
+if (importBtn) {
+  importBtn.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json';
+    input.onchange = async (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const json = JSON.parse(text);
+        const ok = WardatiAI.importModel(json);
+        if (ok) {
+          ui.announce('تم استيراد النموذج');
+          // sync to engine state
+          engine.state.aiModel = WardatiAI.getModelSnapshot();
+        } else {
+          ui.announce('ملف النموذج غير صالح');
+        }
+      } catch (err) {
+        console.warn(err);
+        ui.announce('فشل استيراد الملف');
+      }
+    };
+    input.click();
+  });
+}
+
+if (resetModelBtn) {
+  resetModelBtn.addEventListener('click', () => {
+    if (!confirm('هل تريد إعادة تهيئة نموذج وردتي إلى الافتراضي؟')) return;
+    WardatiAI.resetModel();
+    engine.state.aiModel = WardatiAI.getModelSnapshot();
+    ui.announce('تمت إعادة تهيئة نموذج وردتي');
+  });
+}
+
+if (syncModelBtn) {
+  syncModelBtn.addEventListener('click', () => {
+    try {
+      engine.state.aiModel = WardatiAI.getModelSnapshot();
+      ui.announce('تمت مزامنة نموذج وردتي محلياً');
+    } catch (e) {
+      console.warn(e);
+      ui.announce('فشل مزامنة النموذج');
+    }
+  });
+}
+
+// Ensure engine updates UI on lifecycle events
+document.addEventListener('nextRound', () => {
+  engine.state.round++;
+  engine.startRound(false, engine.state.starter);
+});
+
+document.addEventListener('playAgain', () => {
+  engine.startMatch();
+});
+
+// Expose debug hooks
+window.__Dominoes = {
+  engine,
+  ui,
+  WardatiAI,
+  getAIModel: () => WardatiAI.getModelSnapshot ? WardatiAI.getModelSnapshot() : null,
+  resetAIModel: (name) => WardatiAI.resetModel ? WardatiAI.resetModel(name) : null
+};
+
+// Start match when user opens game automatically
+window.addEventListener('openGame', () => {
+  try {
+    engine.startMatch();
+  } catch (e) {
+    console.error('Failed to start match', e);
+  }
+});
+</script>
+<script>
+const tabs=document.querySelectorAll('.tab');
+function showGame(name){tabs.forEach(t=>t.classList.toggle('active',t.dataset.game===name));document.querySelectorAll('.game-panel').forEach(p=>p.hidden=p.id!==name+'-panel');}
+tabs.forEach(t=>t.addEventListener('click',()=>showGame(t.dataset.game)));
+window.addEventListener('DOMContentLoaded',()=>window.dispatchEvent(new Event('openGame')));
+// Ludo
+const track=[];for(let x=0;x<11;x++)track.push([x,0]);for(let y=1;y<11;y++)track.push([10,y]);for(let x=9;x>=0;x--)track.push([x,10]);for(let y=9;y>=1;y--)track.push([0,y]);
+const starts={human:0,cpu:20};const safe=new Set([0,10,20,30]);
+let ludo={turn:'human',dice:0,movable:[],busy:false,tokens:{human:[-1,-1,-1,-1],cpu:[-1,-1,-1,-1]}};
+const board=document.getElementById('ludo-board'),status=document.getElementById('ludo-status'),diceEl=document.getElementById('ludo-dice'),rollBtn=document.getElementById('ludo-roll'),tokenList=document.getElementById('ludo-tokens');
+const diceFaces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+function absPos(player,progress){return (starts[player]+progress)%40;}
+function movableTokens(player,dice){return ludo.tokens[player].map((p,i)=>({p,i})).filter(({p})=>(p===-1&&dice===6)||(p>=0&&p+dice<=44)).map(x=>x.i);}
+function coordFor(player,idx){const p=ludo.tokens[player][idx];if(p===-1){const bases=player==='human'?[[1.4,8.2],[2.9,8.2],[1.4,9.7],[2.9,9.7]]:[[8.1,1.3],[9.6,1.3],[8.1,2.8],[9.6,2.8]];return bases[idx];}if(p<40)return track[absPos(player,p)];if(p<44)return player==='human'?[p-39,5]:[10-(p-39),5];return [5+(idx%2)*.7-.35,5+Math.floor(idx/2)*.7-.35];}
+function renderLudo(){board.querySelectorAll('.ludo-cell,.ludo-token').forEach(e=>e.remove());track.forEach((c,i)=>{const d=document.createElement('div');d.className='ludo-cell'+(safe.has(i)?' safe':'')+(i===0?' start-human':'')+(i===20?' start-cpu':'');d.style.left=(c[0]/11*100+0.4)+'%';d.style.top=(c[1]/11*100+0.4)+'%';d.textContent=safe.has(i)?'★':'';board.appendChild(d);});const counts={};['human','cpu'].forEach(player=>{ludo.tokens[player].forEach((p,idx)=>{const c=coordFor(player,idx);const key=c.join(',');counts[key]=(counts[key]||0)+1;const off=(counts[key]-1)*1.1;const b=document.createElement('button');b.className='ludo-token '+player+(player==='human'&&ludo.movable.includes(idx)?' movable':'');b.style.left=(c[0]/11*100+4.5+off)+'%';b.style.top=(c[1]/11*100+4.5+off)+'%';b.title=(player==='human'?'قطعتك ':'قطعة الخصم ')+(idx+1);b.addEventListener('click',()=>{if(player==='human')moveLudo(idx);});board.appendChild(b);});});tokenList.innerHTML='';ludo.tokens.human.forEach((p,i)=>{const b=document.createElement('button');b.className='btn'+(ludo.movable.includes(i)?' primary':'');b.textContent='قطعة '+(i+1)+(p===-1?' (قاعدة)':p===44?' (وصلت)':'');b.disabled=!ludo.movable.includes(i);b.addEventListener('click',()=>moveLudo(i));tokenList.appendChild(b);});rollBtn.disabled=ludo.busy||ludo.turn!=='human'||ludo.movable.length>0;}
+function setStatus(t){status.textContent=t;}
+function switchTurn(){ludo.turn=ludo.turn==='human'?'cpu':'human';ludo.movable=[];ludo.busy=false;renderLudo();if(ludo.turn==='cpu'){setStatus('دور الخصم…');setTimeout(cpuTurn,650);}else setStatus('دورك: ارمِ النرد');}
+function moveLudo(idx){if(ludo.turn!=='human'||!ludo.movable.includes(idx))return;applyMove('human',idx);}
+function applyMove(player,idx){const dice=ludo.dice;let p=ludo.tokens[player][idx];p=p===-1?0:p+dice;ludo.tokens[player][idx]=p;let captured=false;if(p<40){const a=absPos(player,p);const other=player==='human'?'cpu':'human';if(!safe.has(a)){ludo.tokens[other].forEach((op,oi)=>{if(op>=0&&op<40&&absPos(other,op)===a){ludo.tokens[other][oi]=-1;captured=true;}});}}ludo.movable=[];renderLudo();if(ludo.tokens[player].every(x=>x===44)){setStatus(player==='human'?'مبروك! فزت في لودو':'الخصم فاز في لودو');ludo.busy=true;renderLudo();return;}const extra=dice===6||captured||p===44;setStatus(captured?'أسرت قطعة! دور إضافي':extra?'دور إضافي':'');if(extra){ludo.busy=false;renderLudo();if(player==='cpu')setTimeout(cpuTurn,650);}else setTimeout(switchTurn,450);}
+function cpuTurn(){if(ludo.turn!=='cpu')return;ludo.busy=true;ludo.dice=1+Math.floor(Math.random()*6);diceEl.textContent=diceFaces[ludo.dice-1];const moves=movableTokens('cpu',ludo.dice);renderLudo();if(!moves.length){setStatus('الخصم لا يستطيع التحرك');setTimeout(switchTurn,700);return;}moves.sort((a,b)=>{const score=i=>{const p=ludo.tokens.cpu[i];const np=p===-1?0:p+ludo.dice;let s=np;if(np===44)s+=100;if(p===-1)s+=40;if(np<40&&!safe.has(absPos('cpu',np))&&ludo.tokens.human.some(hp=>hp>=0&&hp<40&&absPos('human',hp)===absPos('cpu',np)))s+=60;return s;};return score(b)-score(a);});setTimeout(()=>applyMove('cpu',moves[0]),550);}
+rollBtn.addEventListener('click',()=>{if(ludo.turn!=='human'||ludo.busy)return;ludo.dice=1+Math.floor(Math.random()*6);diceEl.textContent=diceFaces[ludo.dice-1];ludo.movable=movableTokens('human',ludo.dice);renderLudo();if(!ludo.movable.length){setStatus('لا حركة متاحة');setTimeout(switchTurn,750);}else setStatus('اختر قطعة للتحريك');});
+document.getElementById('ludo-restart').addEventListener('click',()=>{ludo={turn:'human',dice:0,movable:[],busy:false,tokens:{human:[-1,-1,-1,-1],cpu:[-1,-1,-1,-1]}};diceEl.textContent='🎲';setStatus('دورك: ارمِ النرد');renderLudo();});
+renderLudo();
+// Memory
+const symbols=['★','●','◆','▲','■','♥'];let mem={open:[],matched:0,moves:0,lock:false};const grid=document.getElementById('memory-grid'),memStatus=document.getElementById('memory-status');
+function startMemory(){const cards=[...symbols,...symbols].sort(()=>Math.random()-.5);mem={open:[],matched:0,moves:0,lock:false};grid.innerHTML='';cards.forEach(sym=>{const b=document.createElement('button');b.className='mem-card';b.dataset.sym=sym;b.textContent='؟';b.addEventListener('click',()=>flipCard(b));grid.appendChild(b);});memStatus.textContent='الحركات: 0';}
+function flipCard(card){if(mem.lock||card.classList.contains('open')||card.classList.contains('matched'))return;card.classList.add('open');card.textContent=card.dataset.sym;mem.open.push(card);if(mem.open.length===2){mem.moves++;const[a,b]=mem.open;if(a.dataset.sym===b.dataset.sym){a.classList.add('matched');b.classList.add('matched');mem.matched++;mem.open=[];}else{mem.lock=true;setTimeout(()=>{a.classList.remove('open');b.classList.remove('open');a.textContent='؟';b.textContent='؟';mem.open=[];mem.lock=false;},650);}memStatus.textContent=mem.matched===symbols.length?`فزت في ${mem.moves} حركة`:`الحركات: ${mem.moves}`;}}
+document.getElementById('memory-restart').addEventListener('click',startMemory);startMemory();
+</script>
+</body></html>
